@@ -11,6 +11,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 import okhttp3.*
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
@@ -49,6 +50,7 @@ class OpenAiCompatibleAdapter(
 
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
     private val apiUrl = baseUrl.trimEnd('/') + "/chat/completions"
+    private val isDeepSeekEndpoint = apiUrl.toHttpUrlOrNull()?.host == "api.deepseek.com"
 
     override suspend fun analyzeFoodImage(
         imageBytes: ByteArray, mimeType: String, prompt: String?
@@ -203,6 +205,10 @@ class OpenAiCompatibleAdapter(
             // Omit temperature — reasoning models (Kimi k2, DeepSeek v4) reject
             // non-1 values; every provider defaults to a sensible value anyway.
             put("max_tokens", 2048)
+            if (isDeepSeekEndpoint && messages.any { it.imageBase64 != null }) {
+                // Keep the photo request's output budget for the food analysis JSON.
+                put("thinking", buildJsonObject { put("type", "disabled") })
+            }
             if (stream) put("stream", true)
         }.toString()
     }
