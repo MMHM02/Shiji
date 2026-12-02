@@ -33,6 +33,7 @@ class AiSettingsViewModel @Inject constructor(
         val chatModel: String? = null,
         val visionProviderId: String? = null,
         val visionModel: String? = null,
+        val hasActiveModel: Boolean = false,
         val usage: AiUsageTracker.UsageSummary? = null
     )
 
@@ -53,7 +54,8 @@ class AiSettingsViewModel @Inject constructor(
                         chatProviderId = clients.chatProviderId,
                         chatModel = clients.chatModel,
                         visionProviderId = clients.visionProviderId,
-                        visionModel = clients.visionModel
+                        visionModel = clients.visionModel,
+                        hasActiveModel = clients.hasChat || clients.hasVision
                     )
                 }
             }
