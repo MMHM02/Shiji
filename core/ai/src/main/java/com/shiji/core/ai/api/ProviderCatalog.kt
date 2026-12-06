@@ -26,11 +26,11 @@ object ProviderCatalog {
         ProviderSpec(
             id = "deepseek",
             displayName = "DeepSeek",
-            baseUrl = "https://api.deepseek.com/v1",
-            defaultChatModel = "deepseek-v4-flash",
-            defaultVisionModel = null,
-            isVisionCapable = false,
-            description = "高性价比文本对话、食物解析推荐",
+            baseUrl = "https://api.deepseek.com",
+            defaultChatModel = "deepseek-flash",
+            defaultVisionModel = "deepseek-flash",
+            isVisionCapable = true,
+            description = "文本对话 + Flash 视觉识食",
             emoji = "🦈"
         ),
         ProviderSpec(

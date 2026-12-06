@@ -77,6 +77,8 @@ import com.shiji.app.ui.weight.WeightScreen
 import com.shiji.core.data.entity.UserGoalEntity
 import java.time.LocalDate
 
+private const val ONBOARDING_STEP_KEY = "onboarding_step"
+
 data class BottomNavTab(val route: String, val label: String, val selectedIcon: ImageVector, val unselectedIcon: ImageVector)
 val bottomNavTabs = listOf(
     BottomNavTab("home", "首页", Icons.Filled.Home, Icons.Outlined.Home),
@@ -334,6 +336,18 @@ fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
                 }
 
                 composable("ai_settings") { AiSettingsScreen(onBack = { navController.popBackStack() }) }
+                composable("onboarding_ai_settings") {
+                    AiSettingsScreen(
+                        onBack = { navController.popBackStack() },
+                        onContinue = {
+                            val onboardingEntry = navController.previousBackStackEntry
+                            if (onboardingEntry?.destination?.route == "onboarding") {
+                                onboardingEntry.savedStateHandle[ONBOARDING_STEP_KEY] = 3
+                                navController.popBackStack()
+                            }
+                        }
+                    )
+                }
 
                 composable("camera") {
                     CameraScreen(onBack = { navController.popBackStack() },
@@ -417,9 +431,13 @@ fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
                         onSave = { goal -> mainViewModel.saveGoal(goal); navController.popBackStack() })
                 }
 
-                composable("onboarding") {
-                    var step by remember { mutableIntStateOf(1) }
-                    OnboardingScreen(step = step, onStepChange = { step = it },
+                composable("onboarding") { entry ->
+                    val step by entry.savedStateHandle
+                        .getStateFlow(ONBOARDING_STEP_KEY, 1)
+                        .collectAsStateWithLifecycle()
+                    OnboardingScreen(
+                        step = step,
+                        onStepChange = { entry.savedStateHandle[ONBOARDING_STEP_KEY] = it },
                         onComplete = { heightCm, weightKg, goalType, dailyCals, protein, carbs, fat ->
                             mainViewModel.saveGoal(UserGoalEntity(
                                 heightCm = heightCm, currentWeightKg = weightKg, goalType = goalType,
@@ -433,7 +451,8 @@ fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
                             mainViewModel.completeOnboarding()
                             navController.navigate("home") { popUpTo("onboarding") { inclusive = true } }
                         },
-                        onNavigateToAiSettings = { navController.navigate("ai_settings") })
+                        onNavigateToAiSettings = { navController.navigate("onboarding_ai_settings") }
+                    )
                 }
 
                 composable("data_export") { DataExportScreen(onBack = { navController.popBackStack() }) }

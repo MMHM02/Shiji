@@ -7,6 +7,7 @@ import com.shiji.core.data.datastore.UserPreferences
 import com.shiji.core.data.entity.AiProviderEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 /**
  * Single source of truth for AI configuration.
@@ -24,7 +25,9 @@ class AiConfigRepository(
     private val userPreferences: UserPreferences
 ) {
 
-    val providers: Flow<List<AiProviderEntity>> = aiProviderDao.getAll()
+    val providers: Flow<List<AiProviderEntity>> = aiProviderDao.getAll().map { providers ->
+        providers.map(::withCurrentDeepSeekDefaults)
+    }
 
     // ---------- provider CRUD ----------
 
@@ -122,7 +125,22 @@ class AiConfigRepository(
     }
 
     suspend fun getProviderById(providerId: String): AiProviderEntity? =
-        aiProviderDao.getById(providerId)
+        aiProviderDao.getById(providerId)?.let(::withCurrentDeepSeekDefaults)
+
+    private fun withCurrentDeepSeekDefaults(provider: AiProviderEntity): AiProviderEntity {
+        // Older built-in configurations used this URL and stored DeepSeek as text-only.
+        if (provider.id != "deepseek" || provider.baseUrl != "https://api.deepseek.com/v1" ||
+            provider.isVisionCapable || provider.defaultVisionModel != null
+        ) {
+            return provider
+        }
+        val spec = checkNotNull(ProviderCatalog.byId(provider.id))
+        return provider.copy(
+            baseUrl = spec.baseUrl,
+            isVisionCapable = spec.isVisionCapable,
+            defaultVisionModel = spec.defaultVisionModel
+        )
+    }
 
     // ---------- helpers for the setup UI ----------
 

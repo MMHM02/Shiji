@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -28,18 +29,18 @@ fun OnboardingScreen(
     onSkip: () -> Unit = {},
     onNavigateToAiSettings: () -> Unit = {}
 ) {
-    var height by remember { mutableStateOf("") }
-    var weight by remember { mutableStateOf("") }
-    var selectedGoal by remember { mutableStateOf("LOSE_SLOW") }
-    var showCustom by remember { mutableStateOf(false) }
+    var height by rememberSaveable { mutableStateOf("") }
+    var weight by rememberSaveable { mutableStateOf("") }
+    var selectedGoal by rememberSaveable { mutableStateOf("LOSE_SLOW") }
+    var showCustom by rememberSaveable { mutableStateOf(false) }
 
     val h = height.toDoubleOrNull() ?: 170.0
     val w = weight.toDoubleOrNull() ?: 70.0
     val autoCals = calcCals(h, w, selectedGoal)
-    var customCals by remember { mutableStateOf(autoCals.toString()) }
-    var customProtein by remember { mutableStateOf((autoCals * 0.25 / 4).toInt().toString()) }
-    var customCarbs by remember { mutableStateOf((autoCals * 0.50 / 4).toInt().toString()) }
-    var customFat by remember { mutableStateOf((autoCals * 0.25 / 9).toInt().toString()) }
+    var customCals by rememberSaveable { mutableStateOf(autoCals.toString()) }
+    var customProtein by rememberSaveable { mutableStateOf((autoCals * 0.25 / 4).toInt().toString()) }
+    var customCarbs by rememberSaveable { mutableStateOf((autoCals * 0.50 / 4).toInt().toString()) }
+    var customFat by rememberSaveable { mutableStateOf((autoCals * 0.25 / 9).toInt().toString()) }
 
     val finalCals = if (selectedGoal == "CUSTOM") (customCals.toIntOrNull() ?: autoCals) else autoCals
     val finalProtein = if (selectedGoal == "CUSTOM") (customProtein.toIntOrNull() ?: (autoCals * 0.25 / 4).toInt())

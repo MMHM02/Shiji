@@ -110,7 +110,7 @@
 
 | 提供商 | 文本配置 | 视觉配置 | 内置 Base URL |
 | --- | --- | --- | --- |
-| DeepSeek | 支持 | 当前预设不提供 | `https://api.deepseek.com/v1` |
+| DeepSeek | 支持 | `deepseek-flash` | `https://api.deepseek.com` |
 | Kimi / Moonshot | 支持 | 当前预设不提供 | `https://api.moonshot.cn/v1` |
 | 通义千问 / Qwen | 支持 | 支持 | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
 | 智谱 GLM | 支持 | 支持 | `https://open.bigmodel.cn/api/paas/v4` |
@@ -321,7 +321,7 @@ Shiji/
 <details>
 <summary>文字对话正常，为什么拍照识别失败？</summary>
 
-文本和视觉分别配置。确认视觉标签页已选择模型，模型支持图片输入，账号有权限且额度可用。DeepSeek 和 Kimi 在应用当前预设中只用于文本；也可配置支持视觉的自定义兼容端点。
+文本和视觉分别配置。确认视觉标签页已选择模型，模型支持图片输入，账号有权限且额度可用。已配置 DeepSeek 的用户可以直接在视觉标签页选择 `deepseek-flash`。Kimi 预设用于文本，也可配置支持视觉的自定义兼容端点。
 
 </details>
 

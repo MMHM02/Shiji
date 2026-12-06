@@ -29,7 +29,8 @@ import com.shiji.core.data.entity.AiProviderEntity
 @Composable
 fun AiSettingsScreen(
     onBack: () -> Unit = {},
-    viewModel: AiSettingsViewModel = hiltViewModel()
+    viewModel: AiSettingsViewModel = hiltViewModel(),
+    onContinue: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var configTarget by remember { mutableStateOf<ProviderCatalog.ProviderSpec?>(null) }
@@ -43,6 +44,22 @@ fun AiSettingsScreen(
                 navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
+        },
+        bottomBar = {
+            if (onContinue != null) {
+                Surface(tonalElevation = 3.dp) {
+                    Button(
+                        onClick = onContinue,
+                        enabled = uiState.hasActiveModel,
+                        modifier = Modifier
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .fillMaxWidth()
+                    ) {
+                        Text("下一步")
+                    }
+                }
+            }
         }
     ) { innerPadding ->
         LazyColumn(
