@@ -1,10 +1,10 @@
 # 食记普通版 · Gemini 交接
 
-更新于 2026-12-06。这个分支是食记 Android 普通版的接手基线，可单独检出和构建。完整的本地开发交接由项目维护者另行保存。
+更新于 2026-12-06。主分支是食记 Android 普通版的接手基线，可单独检出和构建。完整的本地开发交接由项目维护者另行保存。
 
 ## 先读这里
 
-- 仓库 [MMHM02/Shiji](https://github.com/MMHM02/Shiji)，交接分支 `codex/gemini-standard-handoff`。先在此分支运行 `git status --short`，读 `README.md`、`app/build.gradle.kts`、`.github/workflows/ci.yml`。较早的设计稿见 `design/` 和 `docs/`；行为以当前源码为准。
+- 仓库 [MMHM02/Shiji](https://github.com/MMHM02/Shiji)，主分支 `master`。先在此分支运行 `git status --short`，读 `README.md`、`app/build.gradle.kts`、`.github/workflows/ci.yml`。较早的设计稿见 `design/` 和 `docs/`；行为以当前源码为准。
 - 版本 0.2.5，Android 8.0+。包名 `com.shiji.app`，Debug 后缀 `.debug`。Kotlin、Jetpack Compose、Room、Hilt、OkHttp、Coil。使用 JDK 17、Android SDK 35 和项目的 Gradle Wrapper。
 - `app/src/main` 放共用功能，`app/src/standard` 放普通版入口。`app/src/androidTest` 为设备端测试。`core/data` 管数据库、仓库和备份，`core/ai` 管模型请求，`core/camera` 和 `core/voice` 管各自输入。
 
@@ -46,4 +46,4 @@ adb install -r app/build/outputs/apk/standard/debug/app-standard-debug.apk
 
 ## 接手指令
 
-> 请检出 codex/gemini-standard-handoff，先读这份文档和 README，再按我随后指出的功能改。先看现有组件和数据结构，尽量自己构建、安装并验证。卡片一张一张做，注意液态玻璃、触感、流畅，以及历史数据迁移。需要上主分支或发布 APK 时，等我说明发布范围。
+> 请检出 master，先读这份文档和 README，再按我随后指出的功能改。先看现有组件和数据结构，尽量自己构建、安装并验证。卡片一张一张做，注意液态玻璃、触感、流畅，以及历史数据迁移。需要上主分支或发布 APK 时，等我说明发布范围。

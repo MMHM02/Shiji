@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, main, develop, 'codex/gemini-standard-handoff']
+    branches: [master, main, develop]
   pull_request:
     branches: [master, main]
 
