@@ -35,6 +35,18 @@ class FoodRecordDaoTest {
     }
 
     @Test
+    fun annualStatsOnlyIncludeMealsAttributedToThisAccount() = runBlocking {
+        val meal = FoodRecordEntity(mealType = "LUNCH", recordDate = "2026-12-31", recordTime = "12:00",
+            foodName = "米饭", portion = 1.0, portionUnit = "碗", calories = 120.5,
+            proteinGrams = 2.0, carbsGrams = 20.0, fatGrams = 1.0, source = "MANUAL")
+        for (owner in listOf(null, "one", "one", "two")) dao.insert(meal.copy(reportOwner = owner))
+        dao.insert(meal.copy(reportOwner = "one", recordDate = "2025-12-31"))
+        val row = dao.reportRows("one", "2026-01-01", "2026-12-31").first().single()
+        assertEquals(2, row.entries)
+        assertEquals(241.0, row.kcal, 0.0)
+    }
+
+    @Test
     fun insertAndGetByDate() = runBlocking {
         val record = FoodRecordEntity(
             mealType = "BREAKFAST",

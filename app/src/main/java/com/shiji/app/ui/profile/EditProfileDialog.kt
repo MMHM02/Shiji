@@ -1,11 +1,19 @@
 package com.shiji.app.ui.profile
 
+import com.shiji.app.ui.components.feedbackClick
+import com.shiji.app.ui.components.feedbackClickable
+
 import android.net.Uri
+import android.content.ActivityNotFoundException
+import android.graphics.Bitmap
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -17,13 +25,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import java.io.File
-import java.io.FileOutputStream
 
 val avatarOptions = listOf(
     "👤", "😊", "💪", "🏃", "🥗", "🍎", "🔥", "⚡", "🌟", "💚",
@@ -37,27 +42,54 @@ fun EditProfileDialog(
     onSave: (name: String, avatar: String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var name by remember { mutableStateOf(currentName) }
-    var selectedAvatar by remember { mutableStateOf(currentAvatar) }
-    var photoUri by remember { mutableStateOf<Uri?>(null) }
+    var name by rememberSaveable { mutableStateOf(currentName) }
+    var selectedAvatar by rememberSaveable { mutableStateOf(currentAvatar) }
+    var imageToCrop by remember { mutableStateOf<Bitmap?>(null) }
+    var croppedAvatar by remember { mutableStateOf<Bitmap?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
     val context = LocalContext.current
-
-    val galleryLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
+    val scope = rememberCoroutineScope()
+    val picked: (Uri?) -> Unit = { uri ->
         if (uri != null) {
-            // Copy to internal storage for persistence
-            val file = File(context.filesDir, "profile_photo.jpg")
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                FileOutputStream(file).use { output -> input.copyTo(output) }
+            loading = true
+            error = null
+            scope.launch {
+                try {
+                    imageToCrop = loadAvatarImage(context, uri)
+                } catch (cancel: CancellationException) {
+                    throw cancel
+                } catch (_: Exception) {
+                    error = "无法读取这张图片，请换一张或从文件选择。"
+                } finally {
+                    loading = false
+                }
             }
-            photoUri = Uri.fromFile(file)
-            selectedAvatar = file.absolutePath // store path as avatar
+        }
+    }
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia(), picked)
+    val documents = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), picked)
+    fun chooseFile() {
+        try {
+            documents.launch(arrayOf("image/*"))
+        } catch (_: ActivityNotFoundException) {
+            error = "系统没有可用的图片选择器，可以使用 Emoji 头像。"
         }
     }
 
+    imageToCrop?.let { bitmap ->
+        AvatarCropDialog(
+            bitmap = bitmap,
+            onCrop = { croppedAvatar = it; imageToCrop = null },
+            onDismiss = { imageToCrop = null }
+        )
+        return
+    }
+
+    val busy = loading || saving
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!busy) onDismiss() },
         title = { Text("编辑资料", fontWeight = FontWeight.SemiBold) },
         text = {
             Column(
@@ -71,24 +103,22 @@ fun EditProfileDialog(
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        if (photoUri != null) {
-                            AsyncImage(
-                                model = photoUri,
-                                contentDescription = "头像",
-                                modifier = Modifier.fillMaxSize().clip(CircleShape),
-                                contentScale = ContentScale.Crop
-                            )
-                        } else {
-                            Text(selectedAvatar, style = MaterialTheme.typography.headlineLarge)
-                        }
+                        val preview = croppedAvatar
+                        if (preview == null) AvatarContent(selectedAvatar)
+                        else Image(remember(preview) { preview.asImageBitmap() }, "裁剪后的头像", Modifier.fillMaxSize())
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { galleryLauncher.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                ) }) {
-                    Text("📷 从相册选择")
+                Row {
+                    TextButton(enabled = !busy, onClick = feedbackClick {
+                        try {
+                            gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        } catch (_: ActivityNotFoundException) { chooseFile() }
+                    }) { Text("从相册选择") }
+                    TextButton(enabled = !busy, onClick = feedbackClick { chooseFile() }) { Text("从文件选择") }
                 }
+                if (loading) Text("正在读取图片…", style = MaterialTheme.typography.bodySmall)
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
                 Spacer(Modifier.height(12.dp))
 
@@ -114,7 +144,7 @@ fun EditProfileDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(avatarOptions) { avatar ->
-                        val isSelected = avatar == selectedAvatar
+                        val isSelected = croppedAvatar == null && avatar == selectedAvatar
                         Box(
                             modifier = Modifier
                                 .size(48.dp)
@@ -123,9 +153,10 @@ fun EditProfileDialog(
                                     if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
                                     else Modifier.border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), CircleShape)
                                 )
-                                .clickable {
+                                .feedbackClickable(enabled = !busy) {
                                     selectedAvatar = avatar
-                                    photoUri = null
+                                    croppedAvatar = null
+                                    error = null
                                 },
                             contentAlignment = Alignment.Center
                         ) {
@@ -136,12 +167,22 @@ fun EditProfileDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(name.ifBlank { currentName }, selectedAvatar) }) {
-                Text("保存")
-            }
+            Button(enabled = !busy, onClick = feedbackClick {
+                saving = true
+                scope.launch {
+                    try {
+                        val avatar = croppedAvatar?.let { saveAvatar(context, it).absolutePath } ?: selectedAvatar
+                        onSave(name.ifBlank { currentName }, avatar)
+                    } catch (cancel: CancellationException) {
+                        throw cancel
+                    } catch (_: Exception) {
+                        error = "头像保存失败，请重试。"
+                    } finally { saving = false }
+                }
+            }) { Text(if (saving) "正在保存…" else "保存") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(enabled = !busy, onClick = feedbackClick(onDismiss)) { Text("取消") }
         }
     )
 }

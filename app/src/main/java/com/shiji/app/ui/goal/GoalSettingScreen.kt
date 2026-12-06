@@ -1,5 +1,7 @@
 package com.shiji.app.ui.goal
 
+import com.shiji.app.ui.components.feedbackClick
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,7 +49,7 @@ fun GoalSettingScreen(
         topBar = {
             TopAppBar(
                 title = { Text("目标设定", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
@@ -105,7 +107,7 @@ fun GoalSettingScreen(
                         else MaterialTheme.colorScheme.surface
                     ),
                     border = if (goalType == type) CardDefaults.outlinedCardBorder() else null,
-                    onClick = {
+                    onClick = feedbackClick {
                         goalType = type
                         showAdvanced = type == "CUSTOM"
                     }
@@ -118,7 +120,7 @@ fun GoalSettingScreen(
                         Text(if (type == "CUSTOM") "🔧 自定义（手动设置所有指标）"
                         else "$label · $targetCal kcal",
                             fontWeight = FontWeight.Medium)
-                        RadioButton(selected = goalType == type, onClick = {
+                        RadioButton(selected = goalType == type, onClick = feedbackClick {
                             goalType = type
                             showAdvanced = type == "CUSTOM"
                         })
@@ -132,7 +134,7 @@ fun GoalSettingScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    onClick = { showAdvanced = !showAdvanced }
+                    onClick = feedbackClick { showAdvanced = !showAdvanced }
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
@@ -171,7 +173,7 @@ fun GoalSettingScreen(
                             }
                             if (goalType != "CUSTOM") {
                                 Spacer(Modifier.height(8.dp))
-                                TextButton(onClick = {
+                                TextButton(onClick = feedbackClick {
                                     customCals = autoCals.toString()
                                     customProtein = autoProtein.toString()
                                     customCarbs = autoCarbs.toString()
@@ -184,7 +186,7 @@ fun GoalSettingScreen(
             }
 
             Button(
-                onClick = {
+                onClick = feedbackClick {
                     onSave(UserGoalEntity(
                         heightCm = h,
                         currentWeightKg = w,

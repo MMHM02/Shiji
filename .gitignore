@@ -33,3 +33,6 @@ Thumbs.db
 
 # Kotlin generated
 *.class
+
+# Optional personal payment asset
+/app/src/main/res/raw/lemonade_alipay.png

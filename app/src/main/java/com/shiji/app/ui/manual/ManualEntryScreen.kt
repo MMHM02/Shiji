@@ -1,6 +1,9 @@
 package com.shiji.app.ui.manual
 
-import androidx.compose.foundation.clickable
+import com.shiji.app.ui.components.feedbackClick
+import com.shiji.app.ui.components.feedbackClickable
+import com.shiji.app.ui.components.feedbackToggle
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,7 +23,6 @@ import com.shiji.core.common.util.PortionConverter.PortionUnit
 import com.shiji.core.data.entity.CachedFoodItemEntity
 import com.shiji.core.data.entity.FoodRecordEntity
 import androidx.hilt.navigation.compose.hiltViewModel
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -37,7 +39,10 @@ fun ManualEntryScreen(
 ) {
     var foodName by remember { mutableStateOf("") }
     var portion by remember { mutableStateOf("100") }
-    var selectedUnit by remember { mutableStateOf(PortionUnit.GRAMS) }
+    var selectedUnit by remember { mutableStateOf(PortionUnit.GRAMS.name) }
+    val unitLabel = PortionUnit.entries.firstOrNull { it.name.equals(selectedUnit, ignoreCase = true) }
+        ?.display ?: selectedUnit
+    var linkedFood by remember { mutableStateOf<CachedFoodItemEntity?>(null) }
     var calories by remember { mutableStateOf("") }
     var protein by remember { mutableStateOf("") }
     var carbs by remember { mutableStateOf("") }
@@ -47,6 +52,13 @@ fun ManualEntryScreen(
     var showFoodSuggestions by remember { mutableStateOf(false) }
 
     val digitFilter = { c: Char -> c.isDigit() || c == '.' }
+    fun fillNutrition(item: CachedFoodItemEntity, amount: Double) {
+        val nutrition = item.nutritionForPortion(amount)
+        calories = nutrition.calories.asInput()
+        protein = nutrition.protein.asInput()
+        carbs = nutrition.carbs.asInput()
+        fat = nutrition.fat.asInput()
+    }
 
     // Auto-suggest from food library
     val matches = remember(foodName, cachedFoods) {
@@ -58,7 +70,7 @@ fun ManualEntryScreen(
         topBar = {
             TopAppBar(
                 title = { Text("手动添加食物", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
@@ -70,7 +82,11 @@ fun ManualEntryScreen(
             // Food name with search
             item {
                 OutlinedTextField(
-                    value = foodName, onValueChange = { foodName = it; showFoodSuggestions = it.isNotEmpty() },
+                    value = foodName, onValueChange = {
+                        foodName = it
+                        linkedFood = null
+                        showFoodSuggestions = it.isNotEmpty()
+                    },
                     label = { Text("食物名称") }, placeholder = { Text("如：宫保鸡丁盖饭") },
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = { Icon(Icons.Filled.Search, "搜索") },
@@ -80,14 +96,12 @@ fun ManualEntryScreen(
             if (showFoodSuggestions && matches.isNotEmpty()) {
                 items(matches) { item ->
                     Card(
-                        modifier = Modifier.fillMaxWidth().clickable {
+                        modifier = Modifier.fillMaxWidth().feedbackClickable {
                             foodName = item.name
-                            portion = item.defaultPortion.toInt().toString()
-                            selectedUnit = PortionUnit.fromString(item.defaultUnit)
-                            calories = (item.caloriesPer100g * item.defaultPortion / 100).toInt().toString()
-                            protein = (item.proteinPer100g * item.defaultPortion / 100).toInt().toString()
-                            carbs = (item.carbsPer100g * item.defaultPortion / 100).toInt().toString()
-                            fat = (item.fatPer100g * item.defaultPortion / 100).toInt().toString()
+                            portion = item.defaultPortion.asInput()
+                            selectedUnit = item.defaultUnit
+                            linkedFood = item
+                            fillNutrition(item, item.defaultPortion)
                             showFoodSuggestions = false
                         },
                         shape = RoundedCornerShape(12.dp),
@@ -98,7 +112,9 @@ fun ManualEntryScreen(
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(item.name, fontWeight = FontWeight.Medium)
-                                Text("${item.caloriesPer100g.toInt()} kcal/100g · 已用${item.useCount}次",
+                                val unit = PortionUnit.entries.firstOrNull { it.name.equals(item.defaultUnit, ignoreCase = true) }
+                                    ?.display ?: item.defaultUnit
+                                Text("${item.defaultPortion.asInput()} $unit · ${item.caloriesPer100g.asInput()} kcal",
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -111,16 +127,25 @@ fun ManualEntryScreen(
                 Text("份量与单位", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
-                        value = portion, onValueChange = { portion = it.filter(digitFilter) },
+                        value = portion, onValueChange = {
+                            portion = it.filter(digitFilter)
+                            val amount = portion.toDoubleOrNull()?.takeIf { n -> n.isFinite() && n > 0.0 }
+                            val food = linkedFood
+                            if (amount != null && food != null) fillNutrition(food, amount)
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)
                     )
                     Box {
-                        OutlinedButton(onClick = { showUnitPicker = true }) { Text(selectedUnit.display) }
+                        OutlinedButton(onClick = feedbackClick { showUnitPicker = true }) { Text(unitLabel) }
                         DropdownMenu(expanded = showUnitPicker, onDismissRequest = { showUnitPicker = false }) {
                             PortionUnit.entries.forEach { unit ->
                                 DropdownMenuItem(text = { Text("${unit.display} (${unit.name})") },
-                                    onClick = { selectedUnit = unit; showUnitPicker = false })
+                                    onClick = feedbackClick {
+                                        if (unit.display != unitLabel) linkedFood = null
+                                        selectedUnit = unit.name
+                                        showUnitPicker = false
+                                    })
                             }
                         }
                     }
@@ -131,15 +156,15 @@ fun ManualEntryScreen(
             item {
                 var aiLoading by remember { mutableStateOf(false) }
                 var aiResult by remember { mutableStateOf<String?>(null) }
-                val scope = rememberCoroutineScope()
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("营养素", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f))
                     Button(
-                        onClick = {
+                        onClick = feedbackClick {
                             if (foodName.isNotBlank()) {
                                 aiLoading = true; aiResult = null
-                                viewModel.estimate(foodName, portion, selectedUnit.display) { estimate ->
+                                linkedFood = null
+                                viewModel.estimate(foodName, portion, unitLabel) { estimate ->
                                     if (estimate != null) {
                                         calories = estimate.calories.toInt().toString()
                                         protein = estimate.protein.toInt().toString()
@@ -174,19 +199,19 @@ fun ManualEntryScreen(
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = calories, onValueChange = { calories = it.filter(digitFilter) },
+                    OutlinedTextField(value = calories, onValueChange = { linkedFood = null; calories = it.filter(digitFilter) },
                         label = { Text("热量(kcal)") }, modifier = Modifier.weight(1f),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), shape = RoundedCornerShape(12.dp))
-                    OutlinedTextField(value = protein, onValueChange = { protein = it.filter(digitFilter) },
+                    OutlinedTextField(value = protein, onValueChange = { linkedFood = null; protein = it.filter(digitFilter) },
                         label = { Text("蛋白(g)") }, modifier = Modifier.weight(1f),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), shape = RoundedCornerShape(12.dp))
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = carbs, onValueChange = { carbs = it.filter(digitFilter) },
+                    OutlinedTextField(value = carbs, onValueChange = { linkedFood = null; carbs = it.filter(digitFilter) },
                         label = { Text("碳水(g)") }, modifier = Modifier.weight(1f),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), shape = RoundedCornerShape(12.dp))
-                    OutlinedTextField(value = fat, onValueChange = { fat = it.filter(digitFilter) },
+                    OutlinedTextField(value = fat, onValueChange = { linkedFood = null; fat = it.filter(digitFilter) },
                         label = { Text("脂肪(g)") }, modifier = Modifier.weight(1f),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), shape = RoundedCornerShape(12.dp))
                 }
@@ -198,7 +223,7 @@ fun ManualEntryScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("BREAKFAST" to "🥣 早餐", "LUNCH" to "🍱 午餐", "DINNER" to "🍽️ 晚餐", "SNACK" to "🍎 加餐")
                         .forEach { (type, label) ->
-                            FilterChip(selected = selectedMeal == type, onClick = { selectedMeal = type },
+                            FilterChip(selected = selectedMeal == type, onClick = feedbackClick { selectedMeal = type },
                                 label = { Text(label, style = MaterialTheme.typography.bodySmall) })
                         }
                 }
@@ -213,22 +238,23 @@ fun ManualEntryScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Checkbox(checked = addToLib, onCheckedChange = { addToLib = it })
+                    Checkbox(checked = addToLib, onCheckedChange = feedbackToggle { addToLib = it })
                     Text("📦 同时加入个人食物库",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(4.dp))
 
-                Button(onClick = {
-                    val p = portion.toDoubleOrNull() ?: 100.0
+                val validPortion = portion.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
+                Button(onClick = feedbackClick {
+                    val p = requireNotNull(validPortion)
                     val c = calories.toDoubleOrNull() ?: 0.0
                     val pr = protein.toDoubleOrNull() ?: 0.0
                     val cb = carbs.toDoubleOrNull() ?: 0.0
                     val f = fat.toDoubleOrNull() ?: 0.0
                     val record = FoodRecordEntity(
                         foodName = foodName.ifBlank { "未命名食物" },
-                        portion = p, portionUnit = selectedUnit.name,
+                        portion = p, portionUnit = selectedUnit,
                         calories = c, proteinGrams = pr, carbsGrams = cb, fatGrams = f,
                         mealType = selectedMeal,
                         recordDate = selectedDate.format(DateTimeFormatter.ISO_LOCAL_DATE),
@@ -236,10 +262,10 @@ fun ManualEntryScreen(
                         source = "MANUAL"
                     )
                     if (addToLib) {
-                        viewModel.addToLibrary(foodName.ifBlank { "未命名食物" }, p, selectedUnit.name, c, pr, cb, f)
+                        viewModel.addToLibrary(foodName.ifBlank { "未命名食物" }, p, selectedUnit, c, pr, cb, f)
                     }
                     onSaved(record)
-                }, modifier = Modifier.fillMaxWidth().height(52.dp), enabled = foodName.isNotBlank(),
+                }, modifier = Modifier.fillMaxWidth().height(52.dp), enabled = foodName.isNotBlank() && validPortion != null,
                     shape = RoundedCornerShape(26.dp)) {
                     Icon(Icons.Filled.Add, null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
@@ -250,3 +276,5 @@ fun ManualEntryScreen(
         }
     }
 }
+
+private fun Double.asInput(): String = toBigDecimal().stripTrailingZeros().toPlainString()

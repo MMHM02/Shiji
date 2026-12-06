@@ -1,9 +1,10 @@
 package com.shiji.core.data.entity
 
+import androidx.room.Index
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "food_records")
+@Entity(tableName = "food_records", indices = [Index(value = ["recordDate", "recordTime"])])
 data class FoodRecordEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
@@ -23,5 +24,6 @@ data class FoodRecordEntity(
     val aiModel: String? = null,
     val note: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    val reportOwner: String? = null
 )

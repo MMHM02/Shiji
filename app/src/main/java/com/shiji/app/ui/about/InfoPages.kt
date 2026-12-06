@@ -1,5 +1,7 @@
 package com.shiji.app.ui.about
 
+import com.shiji.app.ui.components.feedbackClick
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,7 +20,7 @@ fun PrivacyPolicyScreen(onBack: () -> Unit = {}) {
         topBar = {
             TopAppBar(
                 title = { Text("隐私政策", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
@@ -33,12 +35,33 @@ fun PrivacyPolicyScreen(onBack: () -> Unit = {}) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Section("数据存储") {
-                Text("食记的所有数据均存储在你的设备本地，不上传到任何服务器。包括但不限于：")
+                Text("以下记录保存在设备本地，登录账号不会同步这些记录：")
                 Bullet("饮食记录（食物名称、热量、营养素、照片）")
                 Bullet("健康指标（体重、运动、水分摄入）")
                 Bullet("个人资料（昵称、头像、身高、体重目标）")
                 Bullet("食物库（自定义食物条目）")
                 Bullet("AI 用量统计")
+            }
+
+            Section("食记账号") {
+                Text("注册和登录时会向账号服务提交用户名、密码和验证码。性别选项保存在账号数据库，可选择不愿透露。服务端保存密码哈希，设备加密保存会话凭证。退出登录后，当前会话失效。")
+            }
+
+            Section("年度使用报告") {
+                Text("登录并联网时，食记提交账号的使用日期、本机记录过饮食的日期。管理端可查看注册时间、使用概况、去重后的记录天数。统计限于该账号在本机记录的饮食。")
+                Text("元旦打开 App 时，手机根据本机记录生成上一年的卡片。热量、食物名称、最常吃排行、卡片内容和 AI API Key 均不提交到管理后台。退出账号后停止提交统计。")
+            }
+
+            Section("版本更新与运营统计") {
+                Text("食记使用随机安装标识、应用版本、平台、发布渠道和活跃时间统计软件使用情况。检查更新和读取公告会发送版本、平台和发布渠道。")
+            }
+
+            Section("联系与账号找回") {
+                Text("联系表单会把用户名、回复方式和问题说明提交到食记用户服务，供管理人员处理。请勿填写密码、API Key 或付款密码。")
+            }
+
+            Section("主题色解锁") {
+                Text("提交到账确认时，服务器保存支付宝交易单号、申请时间和确认时间。交易单号用于核对到账，主题色解锁状态绑定食记账号。")
             }
 
             Section("API Key") {
@@ -54,7 +77,7 @@ fun PrivacyPolicyScreen(onBack: () -> Unit = {}) {
 
             Section("权限使用") {
                 Bullet("相机：仅用于拍摄食物照片")
-                Bullet("网络：仅用于 AI API 调用")
+                Bullet("网络：用于账号服务和 AI API 调用")
                 Bullet("Health Connect：仅用于读取健康数据（可选，未来版本）")
             }
 
@@ -72,12 +95,12 @@ fun PrivacyPolicyScreen(onBack: () -> Unit = {}) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutScreen(onBack: () -> Unit = {}) {
+fun AboutScreen(onBack: () -> Unit = {}, onSoftware: () -> Unit = {}) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("关于食记", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
@@ -94,7 +117,8 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
 
-            InfoRow("版本", "v0.2.4")
+            InfoRow("版本", "v" + androidx.compose.ui.res.stringResource(com.shiji.app.R.string.softops_version))
+            OutlinedButton(onClick = feedbackClick(onSoftware)) { Text("检查更新与公告") }
             InfoRow("平台", "Android 8.0+")
             InfoRow("技术栈", "Kotlin + Compose + Room + Hilt")
             InfoRow("许可证", "Apache 2.0")

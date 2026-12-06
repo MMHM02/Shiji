@@ -1,5 +1,7 @@
 package com.shiji.app.ui.diet
 
+import com.shiji.app.ui.components.feedbackClick
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -23,7 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shiji.core.common.util.PortionConverter
 import com.shiji.core.data.entity.FoodRecordEntity
-import com.shiji.app.ui.components.RecordCalendar
+import com.shiji.app.ui.components.RecordDateSheet
 import com.shiji.app.ui.theme.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -38,17 +40,24 @@ fun DietLogScreen(
     onBack: () -> Unit = {},
     waterMl: Int = 0,
     waterGoalMl: Int = 2000,
-    datesWithRecords: Set<LocalDate> = emptySet()
+    datesWithRecords: Set<LocalDate> = emptySet(),
+    onAddRecord: () -> Unit = {}
 ) {
     var showCalendar by remember { mutableStateOf(false) }
+    if (showCalendar) {
+        RecordDateSheet(date, datesWithRecords,
+            onSelectDate = { onDateChange(it); showCalendar = false },
+            onDismiss = { showCalendar = false })
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("饮食日志", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
                 actions = {
-                    IconButton(onClick = { showCalendar = !showCalendar }) {
+                    TextButton(onClick = feedbackClick(onAddRecord)) { Text("记一餐") }
+                    IconButton(onClick = feedbackClick { showCalendar = true }) {
                         Icon(Icons.Filled.CalendarMonth, "日历")
                     }
                 },
@@ -57,15 +66,6 @@ fun DietLogScreen(
         }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            // Calendar dropdown
-            if (showCalendar) {
-                RecordCalendar(
-                    currentDate = date,
-                    datesWithRecords = datesWithRecords,
-                    onSelectDate = { onDateChange(it); showCalendar = false }
-                )
-            }
-
             // Date display
             Text(
                 text = date.format(DateTimeFormatter.ofPattern("M月d日 EEEE")),
@@ -97,7 +97,7 @@ fun DietLogScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("📋", style = MaterialTheme.typography.displayLarge)
                         Spacer(Modifier.height(12.dp))
-                        Text("今天还没有记录", style = MaterialTheme.typography.bodyLarge,
+                        Text(if (date == LocalDate.now()) "今天还没有记录" else "这一天还没有记录", style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -145,7 +145,7 @@ fun DietLogScreen(
                                             color = Calories)
                                         Text(" kcal", style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        IconButton(onClick = { onDeleteRecord(record.id) }) {
+                                        IconButton(onClick = feedbackClick { onDeleteRecord(record.id) }) {
                                             Icon(Icons.Filled.Delete, "删除", tint = MaterialTheme.colorScheme.error)
                                         }
                                     }

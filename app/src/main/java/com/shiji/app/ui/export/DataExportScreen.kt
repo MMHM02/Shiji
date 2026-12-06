@@ -1,5 +1,10 @@
 package com.shiji.app.ui.export
 
+import com.shiji.app.ui.components.feedbackClick
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,12 +13,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,9 +31,22 @@ fun DataExportScreen(
 ) {
     val screenState by viewModel.state.collectAsStateWithLifecycle()
     val uiState = screenState.uiState
-    var showExportConfirm by remember { mutableStateOf(false) }
-    var showImportConfirm by remember { mutableStateOf(false) }
+    var showExportConfirm by rememberSaveable { mutableStateOf(false) }
+    var showImportConfirm by rememberSaveable { mutableStateOf(false) }
+    var selectedUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var selectedName by remember { mutableStateOf<String?>(null) }
     val hasBackup = screenState.existingBackup != null
+    val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            selectedUri = uri
+            selectedName = null
+            showImportConfirm = true
+        }
+    }
+    val exportFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        uri?.let(viewModel::exportData)
+    }
+    LaunchedEffect(selectedUri) { selectedName = selectedUri?.let { viewModel.backupName(it) } }
 
     // Dismiss dialogs when state changes
     LaunchedEffect(uiState) {
@@ -41,7 +62,7 @@ fun DataExportScreen(
         topBar = {
             TopAppBar(
                 title = { Text("数据管理", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
@@ -62,14 +83,14 @@ fun DataExportScreen(
                         Column(Modifier.weight(1f)) {
                             Text("📤 导出数据", fontWeight = FontWeight.SemiBold,
                                 style = MaterialTheme.typography.titleMedium)
-                            Text("将所有数据导出为 .fitness 文件", style = MaterialTheme.typography.bodySmall,
+                            Text("将饮食、健康记录、食物库和目标导出为 .fitness 文件", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Spacer(Modifier.height(12.dp))
                     Button(
-                        onClick = { showExportConfirm = true },
-                        enabled = uiState !is DataExportViewModel.UiState.Exporting,
+                        onClick = feedbackClick { showExportConfirm = true },
+                        enabled = !screenState.busy,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -104,7 +125,7 @@ fun DataExportScreen(
                         Column(Modifier.weight(1f)) {
                             Text("📥 导入数据", fontWeight = FontWeight.SemiBold,
                                 style = MaterialTheme.typography.titleMedium)
-                            Text("从备份恢复数据（将覆盖当前数据）",
+                            Text("用备份替换饮食、健康记录、食物库和目标",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -117,12 +138,19 @@ fun DataExportScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     OutlinedButton(
-                        onClick = { viewModel.refreshBackupList(); showImportConfirm = true },
-                        enabled = uiState !is DataExportViewModel.UiState.Importing,
+                        onClick = feedbackClick { importFile.launch(arrayOf("*/*")) },
+                        enabled = !screenState.busy,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text(if (uiState is DataExportViewModel.UiState.Importing) "导入中..." else "导入备份")
+                        Text(if (uiState is DataExportViewModel.UiState.Importing) "导入中..." else "选择 .fitness 文件")
+                    }
+                    if (hasBackup) {
+                        TextButton(enabled = !screenState.busy, onClick = feedbackClick {
+                            selectedUri = null
+                            viewModel.refreshBackupList()
+                            showImportConfirm = true
+                        }) { Text("使用应用内的旧备份") }
                     }
                     when (uiState) {
                         is DataExportViewModel.UiState.ImportDone -> {
@@ -148,20 +176,12 @@ fun DataExportScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("📋 规则说明", fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
-                    Text("• 备份文件存储在「下载/ShiJi/」目录，任何文件管理器都能找到",
-                        style = MaterialTheme.typography.bodySmall)
-                    Text("• 文件夹内只保留一个 .fitness 文件，导出时自动删除旧备份",
-                        style = MaterialTheme.typography.bodySmall)
-                    Text("• 导入时自动读取该目录下的 .fitness 文件",
+                    Text("• 可以把备份保存在「下载」等目录。换手机后，在数据管理里直接选择文件。",
                         style = MaterialTheme.typography.bodySmall)
                     Text("• .fitness 文件是标准 JSON，不含照片，人可阅读",
                         style = MaterialTheme.typography.bodySmall)
-                    Spacer(Modifier.height(8.dp))
-                    Text("📁 备份文件夹（文件管理器可直接打开）:",
-                        style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium)
-                    Text(screenState.backupFolder,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary)
+                    Text("• 用药计划和 HRT 记录可在健康设置里单独导出加密备份。",
+                        style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -172,34 +192,43 @@ fun DataExportScreen(
         AlertDialog(
             onDismissRequest = { showExportConfirm = false },
             title = { Text("确认导出") },
-            text = { Text("将导出所有饮食记录、健康指标、食物库和目标设定。\n导出后旧备份文件将被删除。") },
+            text = { Text("将导出饮食记录、健康记录、食物库和目标。请选择备份文件的保存位置。") },
             confirmButton = {
-                Button(onClick = { viewModel.exportData() }) { Text("导出") }
+                Button(onClick = feedbackClick {
+                    showExportConfirm = false
+                    val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
+                    exportFile.launch("shiji_backup_$stamp.fitness")
+                }) { Text("选择保存位置") }
             },
-            dismissButton = { TextButton(onClick = { showExportConfirm = false }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = feedbackClick { showExportConfirm = false }) { Text("取消") } }
         )
     }
 
     // Import confirm
     if (showImportConfirm) {
-        val hasFile = screenState.existingBackup != null
+        val uri = selectedUri
+        val backup = screenState.existingBackup.takeIf { uri == null }
+        val name = if (uri != null) selectedName ?: "所选文件" else backup?.name
         AlertDialog(
             onDismissRequest = { showImportConfirm = false },
             title = { Text("确认导入") },
             text = {
-                if (hasFile) {
-                    Text("将用「${screenState.existingBackup!!.name}」覆盖当前所有数据。建议先导出一份备份。")
+                if (name != null) {
+                    Text("将用「$name」替换当前饮食、健康记录、食物库和目标。备份之后新增的这些数据会被移除，需要保留时请先另存。")
                 } else {
                     Text("未找到 .fitness 文件。\n\n请确保备份文件已放入：\n${screenState.backupFolder}\n\n且文件扩展名为 .fitness")
                 }
             },
             confirmButton = {
                 Button(
-                    onClick = { viewModel.importData() },
-                    enabled = hasFile
-                ) { Text(if (hasFile) "导入" else "无备份文件") }
+                    onClick = feedbackClick {
+                        showImportConfirm = false
+                        if (uri != null) viewModel.importData(uri) else backup?.let(viewModel::importData)
+                    },
+                    enabled = name != null
+                ) { Text(if (name != null) "导入" else "无备份文件") }
             },
-            dismissButton = { TextButton(onClick = { showImportConfirm = false }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = feedbackClick { showImportConfirm = false }) { Text("取消") } }
         )
     }
 }

@@ -1,7 +1,9 @@
 package com.shiji.app.ui.chat
 
+import com.shiji.app.ui.components.feedbackClick
+import com.shiji.app.ui.components.feedbackClickable
+
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -67,10 +69,10 @@ fun AiChatScreen(
                         }
                     }
                 },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
                 actions = {
                     if (uiState.messages.isNotEmpty()) {
-                        IconButton(onClick = { showClearDialog = true }) {
+                        IconButton(onClick = feedbackClick { showClearDialog = true }) {
                             Icon(Icons.Filled.DeleteOutline, "清空对话",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -139,7 +141,7 @@ fun AiChatScreen(
                     Spacer(Modifier.width(8.dp))
                     if (uiState.isAiTyping) {
                         FilledIconButton(
-                            onClick = { viewModel.stopGenerating() },
+                            onClick = feedbackClick { viewModel.stopGenerating() },
                             modifier = Modifier.size(48.dp),
                             colors = IconButtonDefaults.filledIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -148,7 +150,7 @@ fun AiChatScreen(
                         ) { Icon(Icons.Filled.Stop, "停止生成") }
                     } else {
                         FilledIconButton(
-                            onClick = { viewModel.sendMessage(inputText, userName); inputText = "" },
+                            onClick = feedbackClick { viewModel.sendMessage(inputText, userName); inputText = "" },
                             enabled = inputText.isNotBlank() && uiState.aiConfigured,
                             modifier = Modifier.size(48.dp)
                         ) { Icon(Icons.AutoMirrored.Filled.Send, "发送") }
@@ -164,11 +166,11 @@ fun AiChatScreen(
             title = { Text("清空对话记录？") },
             text = { Text("当前对话内容将被清除，此操作不可撤销。") },
             confirmButton = {
-                TextButton(onClick = { viewModel.clearHistory(); showClearDialog = false }) {
+                TextButton(onClick = feedbackClick { viewModel.clearHistory(); showClearDialog = false }) {
                     Text("清空", color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { showClearDialog = false }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = feedbackClick { showClearDialog = false }) { Text("取消") } }
         )
     }
 }
@@ -191,7 +193,7 @@ private fun AiNotConfiguredCard(onNavigateToAiSettings: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TextButton(onClick = onNavigateToAiSettings) { Text("去配置") }
+            TextButton(onClick = feedbackClick(onNavigateToAiSettings)) { Text("去配置") }
         }
     }
 }
@@ -215,7 +217,7 @@ private fun WelcomeCard(
         Spacer(Modifier.height(20.dp))
         suggestions.forEach { q ->
             SuggestionChip(
-                onClick = { onPick(q) },
+                onClick = feedbackClick { onPick(q) },
                 label = { Text(q) },
                 enabled = enabled,
                 modifier = Modifier.padding(vertical = 3.dp)
@@ -278,7 +280,7 @@ private fun ChatBubbleRow(
                     modifier = Modifier.alpha(0.75f)
                 ) {
                     if (msg.isError) {
-                        TextButton(onClick = onRetry, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                        TextButton(onClick = feedbackClick(onRetry), contentPadding = PaddingValues(horizontal = 8.dp)) {
                             Icon(Icons.Filled.Refresh, null, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("重试", style = MaterialTheme.typography.labelSmall)
@@ -289,7 +291,7 @@ private fun ChatBubbleRow(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
-                                .clickable(onClick = onCopy)
+                                .feedbackClickable(onClick = onCopy)
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }

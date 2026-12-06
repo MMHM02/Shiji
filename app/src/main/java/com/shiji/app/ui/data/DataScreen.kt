@@ -1,7 +1,10 @@
 package com.shiji.app.ui.data
 
+import com.shiji.app.ui.components.feedbackClick
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
+import com.shiji.app.navigation.TabBarClearance
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -9,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import com.shiji.app.ui.components.trendCurve
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
@@ -79,6 +83,7 @@ fun DataScreen(
         }
     ) { innerPadding ->
         LazyColumn(
+            contentPadding = PaddingValues(bottom = TabBarClearance),
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -184,7 +189,7 @@ fun DataScreen(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                    onClick = { onNavigateToAIChat("请全面分析我最近的饮食情况，指出优点和最需要改进的2个问题") }
+                    onClick = feedbackClick { onNavigateToAIChat("请全面分析我最近的饮食情况，指出优点和最需要改进的2个问题") }
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -208,8 +213,8 @@ fun DataScreen(
             item { Spacer(Modifier.height(8.dp)) }
             item {
                 Column {
-                    TextButton(onClick = onNavigateToDietLog) { Text("📋 饮食日志 →", color = MaterialTheme.colorScheme.primary) }
-                    TextButton(onClick = onNavigateToWeight) { Text("⚖️ 体重详情 →", color = MaterialTheme.colorScheme.primary) }
+                    TextButton(onClick = feedbackClick(onNavigateToDietLog)) { Text("📋 饮食日志 →", color = MaterialTheme.colorScheme.primary) }
+                    TextButton(onClick = feedbackClick(onNavigateToWeight)) { Text("⚖️ 体重详情 →", color = MaterialTheme.colorScheme.primary) }
                 }
             }
             item { Spacer(Modifier.height(16.dp)) }
@@ -313,7 +318,7 @@ private fun AiSuggestionCard(header: String, body: String, actionLabel: String, 
             Spacer(Modifier.height(8.dp))
             Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(8.dp))
-            TextButton(onClick = onAction, modifier = Modifier.align(Alignment.End)) {
+            TextButton(onClick = feedbackClick(onAction), modifier = Modifier.align(Alignment.End)) {
                 Text(actionLabel, fontWeight = FontWeight.Medium)
             }
         }
@@ -357,30 +362,21 @@ private fun SimpleLineChart(
             )
         }
 
-        if (points.size >= 2) {
-            // Area fill
-            val areaPath = Path().apply {
-                moveTo(padLeft, padTop + chartH)
-                points.forEachIndexed { i, pt ->
-                    lineTo(padLeft + chartW * i / (points.size - 1), yOf(pt.value))
-                }
-                lineTo(padLeft + chartW, padTop + chartH)
+        val plotted = points.mapIndexed { index, point ->
+            val fraction = if (points.size == 1) .5f else index.toFloat() / points.lastIndex
+            Offset(padLeft + chartW * fraction, yOf(point.value))
+        }
+        if (plotted.size >= 2) {
+            val curve = trendCurve(plotted)
+            val area = Path().apply {
+                addPath(curve)
+                lineTo(plotted.last().x, padTop + chartH)
+                lineTo(plotted.first().x, padTop + chartH)
                 close()
             }
-            drawPath(areaPath, color.copy(alpha = 0.12f))
-
-            // Line
-            val linePath = Path()
-            points.forEachIndexed { i, pt ->
-                val x = padLeft + chartW * i / (points.size - 1)
-                if (i == 0) linePath.moveTo(x, yOf(pt.value)) else linePath.lineTo(x, yOf(pt.value))
-            }
-            drawPath(linePath, color, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(area, color.copy(alpha = .12f))
+            drawPath(curve, color, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
         }
-
-        // Dots
-        points.forEachIndexed { i, pt ->
-            drawCircle(color, 4.dp.toPx(), Offset(padLeft + chartW * i / (points.size - 1), yOf(pt.value)))
-        }
+        plotted.forEach { drawCircle(color, 4.dp.toPx(), it) }
     }
 }

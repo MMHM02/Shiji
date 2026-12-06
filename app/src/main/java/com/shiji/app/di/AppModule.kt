@@ -45,7 +45,6 @@ object AppModule {
     @Singleton
     fun provideShiJiDatabase(@ApplicationContext context: Context): ShiJiDatabase {
         return Room.databaseBuilder(context, ShiJiDatabase::class.java, "shiji.db")
-            .fallbackToDestructiveMigration()
             .build()
     }
 
@@ -59,8 +58,11 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideFoodRepository(foodRecordDao: FoodRecordDao, cachedFoodDao: CachedFoodDao): FoodRepositoryImpl {
-        return FoodRepositoryImpl(foodRecordDao, cachedFoodDao)
+    fun provideFoodRepository(foodRecordDao: FoodRecordDao, cachedFoodDao: CachedFoodDao, store: EncryptedKeyStore): FoodRepositoryImpl {
+        return FoodRepositoryImpl(foodRecordDao, cachedFoodDao) {
+            store.accountSession()?.let { org.json.JSONObject(it) }
+                ?.takeIf { it.optLong("expires_at") > System.currentTimeMillis() }?.optString("username")
+        }
     }
 
     // ========== DataStore ==========

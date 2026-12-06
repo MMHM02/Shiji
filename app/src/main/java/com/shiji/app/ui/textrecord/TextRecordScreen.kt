@@ -1,5 +1,7 @@
 package com.shiji.app.ui.textrecord
 
+import com.shiji.app.ui.components.feedbackClick
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -43,7 +45,7 @@ fun TextRecordScreen(
         topBar = {
             TopAppBar(
                 title = { Text("文字记录", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
@@ -61,7 +63,7 @@ fun TextRecordScreen(
                     }
                     Spacer(Modifier.height(16.dp))
                     LoadingState(message = "AI 正在识别食物...")
-                    TextButton(onClick = { viewModel.cancelParse() }) { Text("取消") }
+                    TextButton(onClick = feedbackClick { viewModel.cancelParse() }) { Text("取消") }
                 }
             }
 
@@ -90,7 +92,7 @@ fun TextRecordScreen(
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                TextButton(onClick = onNavigateToAiSettings) { Text("去配置") }
+                                TextButton(onClick = feedbackClick(onNavigateToAiSettings)) { Text("去配置") }
                             }
                         }
                     }
@@ -122,10 +124,10 @@ fun TextRecordScreen(
                     Text(state.message, style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(24.dp))
-                    Button(onClick = { viewModel.parse(uiState.sourceText) },
+                    Button(onClick = feedbackClick { viewModel.parse(uiState.sourceText) },
                         shape = RoundedCornerShape(26.dp)) { Text("重试") }
                     Spacer(Modifier.height(8.dp))
-                    TextButton(onClick = { viewModel.reset() }) { Text("重新输入") }
+                    TextButton(onClick = feedbackClick { viewModel.reset() }) { Text("重新输入") }
                 }
             }
 
@@ -172,7 +174,7 @@ fun TextRecordScreen(
                     Spacer(Modifier.height(12.dp))
 
                     Button(
-                        onClick = { viewModel.parse(inputText) },
+                        onClick = feedbackClick { viewModel.parse(inputText) },
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         enabled = inputText.isNotBlank(),
                         shape = RoundedCornerShape(26.dp)

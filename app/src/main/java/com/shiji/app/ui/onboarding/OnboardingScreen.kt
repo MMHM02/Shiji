@@ -1,5 +1,7 @@
 package com.shiji.app.ui.onboarding
 
+import com.shiji.app.ui.components.feedbackClick
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -108,7 +110,7 @@ fun OnboardingScreen(
                                 containerColor = if (selectedGoal == type) MaterialTheme.colorScheme.primaryContainer
                                 else MaterialTheme.colorScheme.surface),
                             border = if (selectedGoal == type) CardDefaults.outlinedCardBorder() else null,
-                            onClick = {
+                            onClick = feedbackClick {
                                 selectedGoal = type
                                 showCustom = type == "CUSTOM"
                             }
@@ -119,7 +121,7 @@ fun OnboardingScreen(
                                 Text(if (type == "CUSTOM") "🔧 自定义（手动设置目标）"
                                 else "$label · $cal kcal", fontWeight = FontWeight.Medium,
                                     style = MaterialTheme.typography.bodyMedium)
-                                RadioButton(selected = selectedGoal == type, onClick = {
+                                RadioButton(selected = selectedGoal == type, onClick = feedbackClick {
                                     selectedGoal = type; showCustom = type == "CUSTOM"
                                 })
                             }
@@ -169,13 +171,13 @@ fun OnboardingScreen(
                     }
 
                     Spacer(Modifier.height(24.dp))
-                    Button(onClick = { onStepChange(2) },
+                    Button(onClick = feedbackClick { onStepChange(2) },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(26.dp)) {
                         Text("下一步", style = MaterialTheme.typography.bodyLarge)
                     }
                     Spacer(Modifier.height(8.dp))
-                    TextButton(onClick = onSkip) { Text("跳过") }
+                    TextButton(onClick = feedbackClick(onSkip)) { Text("跳过") }
                     Spacer(Modifier.height(16.dp))
                 }
             }
@@ -207,7 +209,7 @@ fun OnboardingScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(24.dp))
-                    Button(onClick = onNavigateToAiSettings,
+                    Button(onClick = feedbackClick(onNavigateToAiSettings),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Icon(Icons.Filled.Settings, null, modifier = Modifier.size(18.dp))
@@ -222,15 +224,15 @@ fun OnboardingScreen(
 
                     // Back + Next — same filled button style
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = { onStepChange(1) },
+                        OutlinedButton(onClick = feedbackClick { onStepChange(1) },
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(26.dp)) { Text("上一步") }
-                        Button(onClick = { onStepChange(3) },
+                        Button(onClick = feedbackClick { onStepChange(3) },
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(26.dp)) { Text("下一步") }
                     }
                     Spacer(Modifier.height(8.dp))
-                    TextButton(onClick = onSkip) { Text("跳过") }
+                    TextButton(onClick = feedbackClick(onSkip)) { Text("跳过") }
                     Spacer(Modifier.height(16.dp))
                 }
             }
@@ -266,10 +268,10 @@ fun OnboardingScreen(
 
                     // Back + Start — same filled button style, no skip
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = { onStepChange(2) },
+                        OutlinedButton(onClick = feedbackClick { onStepChange(2) },
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(26.dp)) { Text("上一步") }
-                        Button(onClick = {
+                        Button(onClick = feedbackClick {
                             onComplete(h, w, selectedGoal,
                                 finalCals.toDouble(), finalProtein.toDouble(),
                                 finalCarbs.toDouble(), finalFat.toDouble())

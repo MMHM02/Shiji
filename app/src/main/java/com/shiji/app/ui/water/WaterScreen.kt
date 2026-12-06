@@ -1,5 +1,7 @@
 package com.shiji.app.ui.water
 
+import com.shiji.app.ui.components.feedbackClick
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,8 +38,8 @@ fun WaterScreen(
         topBar = {
             TopAppBar(
                 title = { Text("水分摄入", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "返回") } },
-                actions = { IconButton(onClick = { showGoalDialog = true }) { Icon(Icons.Filled.Settings, "目标") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                actions = { IconButton(onClick = feedbackClick { showGoalDialog = true }) { Icon(Icons.Filled.Settings, "目标") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
@@ -86,13 +88,13 @@ fun WaterScreen(
                 ) {
                     quickOptions.forEach { ml ->
                         OutlinedButton(
-                            onClick = { confirmMl = ml; showConfirm = true },
+                            onClick = feedbackClick { confirmMl = ml; showConfirm = true },
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                         ) { Text("${ml}ml", style = MaterialTheme.typography.labelSmall) }
                     }
                     OutlinedButton(
-                        onClick = { showCustom = true },
+                        onClick = feedbackClick { showCustom = true },
                         shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = BrandGreen)
@@ -130,14 +132,14 @@ fun WaterScreen(
                 }
             },
             confirmButton = {
-                Button(onClick = { onAddWater(confirmMl); showConfirm = false },
+                Button(onClick = feedbackClick { onAddWater(confirmMl); showConfirm = false },
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = BrandGreen),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
                     Text("确定", color = androidx.compose.ui.graphics.Color.White)
                 }
             },
-            dismissButton = { TextButton(onClick = { showConfirm = false }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = feedbackClick { showConfirm = false }) { Text("取消") } }
         )
     }
 
@@ -153,7 +155,7 @@ fun WaterScreen(
                     label = { Text("水量 (ml)") }, singleLine = true, shape = RoundedCornerShape(12.dp))
             },
             confirmButton = {
-                Button(onClick = {
+                Button(onClick = feedbackClick {
                     (customMl.toIntOrNull() ?: 0).let { if (it > 0) { onAddWater(it); showCustom = false } }
                 }, enabled = customMl.toIntOrNull()?.let { it > 0 } == true,
                     shape = RoundedCornerShape(12.dp),
@@ -161,7 +163,7 @@ fun WaterScreen(
                     Text("确认添加", color = androidx.compose.ui.graphics.Color.White)
                 }
             },
-            dismissButton = { TextButton(onClick = { showCustom = false }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = feedbackClick { showCustom = false }) { Text("取消") } }
         )
     }
 
@@ -176,10 +178,10 @@ fun WaterScreen(
                     onValueChange = { goalInput = it.filter { c -> c.isDigit() } },
                     label = { Text("目标 (ml)") }, singleLine = true, shape = RoundedCornerShape(12.dp))
             },
-            confirmButton = { TextButton(onClick = {
+            confirmButton = { TextButton(onClick = feedbackClick {
                 (goalInput.toIntOrNull() ?: waterGoalMl).let { if (it > 0) onSetWaterGoal(it) }; showGoalDialog = false
             }) { Text("保存") } },
-            dismissButton = { TextButton(onClick = { showGoalDialog = false }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = feedbackClick { showGoalDialog = false }) { Text("取消") } }
         )
     }
 }

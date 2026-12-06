@@ -14,12 +14,25 @@ android {
 
     defaultConfig {
         applicationId = "com.shiji.app"
+        resValue("string", "account_endpoint", "https://myserveur.xyz/api/v1/shiji/auth")
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.2.4"
+        versionCode = 2
+        versionName = "0.2.5"
+        resValue("string", "softops_version", versionName!!)
+        resValue("string", "softops_channel", "stable")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    flavorDimensions += "edition"
+    productFlavors {
+        create("standard") {
+            dimension = "edition"
+            isDefault = true
+            resValue("string", "softops_app_key", "shiji-android")
+        }
+
     }
 
     signingConfigs {
@@ -49,6 +62,10 @@ android {
         }
         debug {
             isDebuggable = true
+            resValue("string", "softops_channel", "debug")
+            if (providers.gradleProperty("shijiLocalAccount").orNull == "true") {
+                resValue("string", "account_endpoint", "http://10.0.2.2:18765/api/v1/shiji/auth")
+            }
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
@@ -64,6 +81,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 

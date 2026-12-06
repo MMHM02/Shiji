@@ -1,6 +1,8 @@
 package com.shiji.app.ui.aisettings
 
-import androidx.compose.foundation.clickable
+import com.shiji.app.ui.components.feedbackClick
+import com.shiji.app.ui.components.feedbackClickable
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -38,7 +40,7 @@ fun AiSettingsScreen(
         topBar = {
             TopAppBar(
                 title = { Text("AI 模型配置", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
@@ -70,9 +72,9 @@ fun AiSettingsScreen(
                 Spacer(Modifier.height(8.dp))
 
                 TabRow(selectedTabIndex = selectedTab) {
-                    Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 },
+                    Tab(selected = selectedTab == 0, onClick = feedbackClick { selectedTab = 0 },
                         text = { Text("💬 文本模型") })
-                    Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 },
+                    Tab(selected = selectedTab == 1, onClick = feedbackClick { selectedTab = 1 },
                         text = { Text("👁️ 视觉模型") })
                 }
                 Spacer(Modifier.height(4.dp))
@@ -105,11 +107,11 @@ fun AiSettingsScreen(
                     val hasVision = provider.isVisionCapable && provider.defaultVisionModel != null
                     val isUsable = selectedTab == 0 || hasVision
                     Card(
-                        modifier = Modifier.fillMaxWidth().clickable(enabled = isUsable) {
+                        modifier = Modifier.fillMaxWidth().feedbackClickable(enabled = isUsable) {
                             if (selectedTab == 0) {
-                                viewModel.setChatSlot(provider.id, provider.defaultChatModel ?: return@clickable)
+                                viewModel.setChatSlot(provider.id, provider.defaultChatModel ?: return@feedbackClickable)
                             } else {
-                                viewModel.setVisionSlot(provider.id, provider.defaultVisionModel ?: return@clickable)
+                                viewModel.setVisionSlot(provider.id, provider.defaultVisionModel ?: return@feedbackClickable)
                             }
                         },
                         shape = RoundedCornerShape(16.dp),
@@ -124,11 +126,11 @@ fun AiSettingsScreen(
                             verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(
                                 selected = isSelected,
-                                onClick = {
+                                onClick = feedbackClick {
                                     if (selectedTab == 0) {
-                                        viewModel.setChatSlot(provider.id, provider.defaultChatModel ?: return@RadioButton)
+                                        viewModel.setChatSlot(provider.id, provider.defaultChatModel ?: return@feedbackClick)
                                     } else {
-                                        viewModel.setVisionSlot(provider.id, provider.defaultVisionModel ?: return@RadioButton)
+                                        viewModel.setVisionSlot(provider.id, provider.defaultVisionModel ?: return@feedbackClick)
                                     }
                                 },
                                 enabled = isUsable
@@ -167,7 +169,7 @@ fun AiSettingsScreen(
             items(viewModel.catalog) { spec ->
                 val configured = uiState.configuredProviders.any { it.id == spec.id }
                 Card(
-                    modifier = Modifier.fillMaxWidth().clickable { configTarget = spec },
+                    modifier = Modifier.fillMaxWidth().feedbackClickable { configTarget = spec },
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = if (configured) CardDefaults.outlinedCardBorder() else null,
@@ -196,7 +198,7 @@ fun AiSettingsScreen(
                                 }
                             }
                             Spacer(Modifier.width(8.dp))
-                            IconButton(onClick = {
+                            IconButton(onClick = feedbackClick {
                                 val entity = uiState.configuredProviders.firstOrNull { it.id == spec.id }
                                 if (entity != null) deleteTarget = entity.id
                             }) {
@@ -233,11 +235,11 @@ fun AiSettingsScreen(
             title = { Text("删除该配置？") },
             text = { Text("将同时删除本机加密保存的 API Key，删除后相关 AI 功能不可用。") },
             confirmButton = {
-                TextButton(onClick = { viewModel.deleteProvider(id); deleteTarget = null }) {
+                TextButton(onClick = feedbackClick { viewModel.deleteProvider(id); deleteTarget = null }) {
                     Text("删除", color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = feedbackClick { deleteTarget = null }) { Text("取消") } }
         )
     }
 }
@@ -338,7 +340,7 @@ private fun ConfigureProviderDialog(
                     label = { Text("API Key") }, placeholder = { Text(spec.keyHint) },
                     visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
-                        IconButton(onClick = { showKey = !showKey }) {
+                        IconButton(onClick = feedbackClick { showKey = !showKey }) {
                             Icon(if (showKey) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, "显示/隐藏")
                         }
                     },
@@ -363,7 +365,7 @@ private fun ConfigureProviderDialog(
 
                 Row(verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
+                    OutlinedButton(onClick = feedbackClick {
                         viewModel.testConnection(
                             baseUrl = if (spec.isCustom) baseUrl else spec.baseUrl,
                             apiKey = apiKey,
@@ -390,7 +392,7 @@ private fun ConfigureProviderDialog(
             }
         },
         confirmButton = {
-            Button(onClick = {
+            Button(onClick = feedbackClick {
                 viewModel.saveProvider(spec = spec, apiKey = apiKey, baseUrl = baseUrl,
                     chatModel = chatModel, visionModel = visionModel.ifBlank { null },
                     onDone = { viewModel.resetTestState(); onDismiss() })
@@ -398,6 +400,6 @@ private fun ConfigureProviderDialog(
                 Text("保存")
             }
         },
-        dismissButton = { TextButton(onClick = { viewModel.resetTestState(); onDismiss() }) { Text("取消") } }
+        dismissButton = { TextButton(onClick = feedbackClick { viewModel.resetTestState(); onDismiss() }) { Text("取消") } }
     )
 }

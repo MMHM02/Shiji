@@ -41,7 +41,7 @@ fun EmptyState(
                 color = MaterialTheme.colorScheme.outline, textAlign = TextAlign.Center)
         }
         if (actionLabel != null && onAction != null) {
-            Button(onClick = onAction) { Text(actionLabel) }
+            Button(onClick = feedbackClick(onAction)) { Text(actionLabel) }
         }
     }
 }
@@ -111,7 +111,7 @@ fun ErrorState(
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         if (onRetry != null) {
-            OutlinedButton(onClick = onRetry) { Text("重试") }
+            OutlinedButton(onClick = feedbackClick(onRetry)) { Text("重试") }
         }
     }
 }

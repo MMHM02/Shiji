@@ -22,6 +22,7 @@ detekt = "1.23.7"
 junit = "4.13.2"
 espresso = "3.6.1"
 test-ext = "1.2.1"
+test-runner = "1.6.2"
 compose-ui-test = "1.8.2"
 
 [libraries]
@@ -87,6 +88,7 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-test-ext = { group = "androidx.test.ext", name = "junit", version.ref = "test-ext" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "test-runner" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 compose-ui-test = { group = "androidx.compose.ui", name = "ui-test-junit4", version.ref = "compose-ui-test" }
 compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest", version.ref = "compose-ui-test" }

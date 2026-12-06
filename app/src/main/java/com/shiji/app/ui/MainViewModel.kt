@@ -1,11 +1,13 @@
 package com.shiji.app.ui
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shiji.core.ai.usage.AiUsageTracker
 import com.shiji.core.data.dao.HealthMetricDao
 import com.shiji.core.data.dao.UserGoalDao
 import com.shiji.core.data.datastore.UserPreferences
+import com.shiji.core.data.datastore.HabitPlan
 import com.shiji.core.data.entity.CachedFoodItemEntity
 import com.shiji.core.data.entity.FoodRecordEntity
 import com.shiji.core.data.entity.HealthMetricEntity
@@ -27,16 +29,27 @@ class MainViewModel @Inject constructor(
     private val userGoalDao: UserGoalDao,
     private val healthMetricDao: HealthMetricDao,
     private val userPreferences: UserPreferences,
+    private val savedStateHandle: SavedStateHandle,
     private val aiUsageTracker: AiUsageTracker
 ) : ViewModel() {
 
     // ---------- date ----------
-    private val _currentDate = MutableStateFlow(LocalDate.now())
-    val currentDate: StateFlow<LocalDate> = _currentDate.asStateFlow()
-    fun setDate(date: LocalDate) { _currentDate.value = date }
+    val currentDate = savedStateHandle.getStateFlow("selectedDate", LocalDate.now())
+    fun setDate(date: LocalDate) { savedStateHandle["selectedDate"] = date }
+
+    internal fun homeLayout(owner: String?, desktop: String = "home") = userPreferences.homeLayout(owner, desktop)
+
+    internal suspend fun saveHomeLayout(owner: String?, layout: String, desktop: String = "home") =
+        userPreferences.setHomeLayout(owner, layout, desktop)
+
+    internal fun habits(owner: String?) = userPreferences.habits(owner)
+    internal suspend fun saveHabit(owner: String?, plan: HabitPlan) = userPreferences.saveHabit(owner, plan)
+    internal suspend fun deleteHabit(owner: String?, id: String) = userPreferences.deleteHabit(owner, id)
+    internal suspend fun setHabitCompleted(owner: String?, id: String, date: LocalDate, done: Boolean) =
+        userPreferences.setHabitCompleted(owner, id, date, done)
 
     // ---------- food ----------
-    val currentDateRecords: StateFlow<List<FoodRecordEntity>> = _currentDate
+    val currentDateRecords: StateFlow<List<FoodRecordEntity>> = currentDate
         .flatMapLatest { foodRepository.getRecordsByDate(it.toString()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -63,32 +76,52 @@ class MainViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     fun saveGoal(goal: UserGoalEntity) = viewModelScope.launch { userGoalDao.upsert(goal) }
 
+    val exercises = currentDate.flatMapLatest { date ->
+        healthMetricDao.getByTypeAndDateRange("EXERCISE_KCAL", date.toString(), date.toString())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun saveExercise(date: LocalDate, existing: HealthMetricEntity?, kcal: Int) {
+        if (kcal <= 0) return
+        viewModelScope.launch {
+            if (existing == null) {
+                healthMetricDao.insert(HealthMetricEntity(metricType = "EXERCISE_KCAL",
+                    value = kcal.toDouble(), unit = "kcal", recordDate = date.toString(),
+                    recordTime = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))))
+            } else {
+                healthMetricDao.update(existing.copy(value = kcal.toDouble()))
+            }
+        }
+    }
+
+    fun deleteExercise(id: Long) {
+        viewModelScope.launch { healthMetricDao.deleteById(id) }
+    }
+
     // ---------- water (daily total, persisted, with customizable goal) ----------
-    private val _waterMl = MutableStateFlow(0)
-    val waterMl: StateFlow<Int> = _waterMl.asStateFlow()
+    val waterMl: StateFlow<Int> = currentDate
+        .flatMapLatest { healthMetricDao.observeDailyWater(it.toString()) }
+        .map { it?.toInt() ?: 0 }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    val exerciseGoal = userPreferences.exerciseGoal.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000),
+        UserPreferences.DEFAULT_EXERCISE_GOAL)
+
+    fun setExerciseGoal(kcal: Int) {
+        viewModelScope.launch { userPreferences.setExerciseGoal(kcal) }
+    }
 
     private val _waterGoal = MutableStateFlow(2000)
     val waterGoal: StateFlow<Int> = _waterGoal.asStateFlow()
 
     init {
-        // Restore today's water from Room + goal from prefs
         viewModelScope.launch {
             _waterGoal.value = userPreferences.waterGoal.first()
-            val todayEntity = healthMetricDao.getByTypeAndDate("WATER", _currentDate.value.toString())
-            _waterMl.value = todayEntity?.value?.toInt() ?: 0
-        }
-        // Reload water when date changes
-        viewModelScope.launch {
-            _currentDate.collect { date ->
-                val entity = healthMetricDao.getByTypeAndDate("WATER", date.toString())
-                _waterMl.value = entity?.value?.toInt() ?: 0
-            }
         }
     }
 
     fun addWater(ml: Int) {
         viewModelScope.launch {
-            val today = _currentDate.value.toString()
+            val today = currentDate.value.toString()
             val time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
             val current = healthMetricDao.getByTypeAndDate("WATER", today)
             val newTotal = (current?.value?.toInt() ?: 0) + ml
@@ -97,7 +130,6 @@ class MainViewModel @Inject constructor(
                 metricType = "WATER", value = newTotal.toDouble(), unit = "ml",
                 recordDate = today, recordTime = time
             ))
-            _waterMl.value = newTotal
         }
     }
 
@@ -125,6 +157,10 @@ class MainViewModel @Inject constructor(
     fun weightHistoryFlow(startDate: String, endDate: String): Flow<List<HealthMetricEntity>> =
         healthMetricDao.getByTypeAndDateRange("WEIGHT", startDate, endDate)
 
+    val recentWeightHistory = healthMetricDao.getByType("WEIGHT")
+        .map { it.take(30).reversed() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val latestWeight: StateFlow<Double?> = healthMetricDao.getByType("WEIGHT")
         .map { it.firstOrNull()?.value }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -142,8 +178,7 @@ class MainViewModel @Inject constructor(
     fun setDarkTheme(enabled: Boolean) = viewModelScope.launch { userPreferences.setDarkTheme(enabled) }
     fun completeOnboarding() = viewModelScope.launch { userPreferences.setOnboardingDone() }
     fun updateProfile(name: String, avatar: String) = viewModelScope.launch {
-        userPreferences.setUserName(name)
-        userPreferences.setUserAvatar(avatar)
+        userPreferences.updateProfile(name, avatar)
     }
 
     // ---------- AI usage ----------
@@ -151,11 +186,7 @@ class MainViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000),
             AiUsageTracker.UsageSummary(0, 0, 0, 0, emptyMap()))
 
-    // ---------- calendar: dates with records (last 60 days) ----------
-    val last60DaysWithRecords: StateFlow<Set<LocalDate>> = _currentDate.flatMapLatest { today ->
-        foodRepository.getDistinctDatesWithRecords(
-            today.minusDays(59).toString(), today.toString()
-        )
-    }.map { list -> list.mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }.toSet() }
-     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+    val datesWithRecords = foodRepository.getDistinctDatesWithRecords()
+        .map { dates -> dates.mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }.toSet() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 }

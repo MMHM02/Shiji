@@ -22,6 +22,12 @@ class EncryptedKeyStore(context: Context) {
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
     )
 
+    fun accountSession(): String? = prefs.getString("shiji_session", null)
+
+    fun setAccountSession(session: String?) {
+        prefs.edit().putString("shiji_session", session).apply()
+    }
+
     fun saveKey(providerId: String, apiKey: String) {
         prefs.edit().putString("key_$providerId", apiKey).apply()
     }

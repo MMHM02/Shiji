@@ -1,7 +1,10 @@
 package com.shiji.app.ui.profile
 
-import android.net.Uri
+import com.shiji.app.ui.components.feedbackClick
+import com.shiji.app.ui.components.feedbackToggle
+
 import androidx.compose.foundation.layout.*
+import com.shiji.app.navigation.TabBarClearance
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,16 +13,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.shiji.core.ai.usage.AiUsageTracker
-import com.shiji.app.ui.theme.BrandGreenDark
 import com.shiji.app.ui.theme.BrandGreenLight
-import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,6 +27,8 @@ fun ProfileScreen(
     userAvatar: String = "👤",
     isDarkTheme: Boolean = false,
     aiUsage: AiUsageTracker.UsageSummary = AiUsageTracker.UsageSummary(0, 0, 0, 0, emptyMap()),
+    themeUnlocked: Boolean = false,
+    accountContent: @Composable () -> Unit = {},
     onEditProfile: (name: String, avatar: String) -> Unit = { _, _ -> },
     onToggleDarkTheme: (Boolean) -> Unit = {},
     onNavigateToGoal: () -> Unit = {},
@@ -39,9 +39,11 @@ fun ProfileScreen(
     onNavigateToWeight: () -> Unit = {},
     onNavigateToWater: () -> Unit = {},
     onNavigateToPrivacy: () -> Unit = {},
-    onNavigateToAbout: () -> Unit = {}
+    onNavigateToAbout: () -> Unit = {},
+    onContact: () -> Unit = {},
+    onNavigateToThemes: (support: Boolean) -> Unit = {}
 ) {
-    var showEditDialog by remember { mutableStateOf(false) }
+    var showEditDialog by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
     if (showEditDialog) {
         EditProfileDialog(
@@ -63,14 +65,14 @@ fun ProfileScreen(
     ) { innerPadding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState()).padding(bottom = TabBarClearance),
             verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
             // Profile card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                onClick = { showEditDialog = true },
+                onClick = feedbackClick { showEditDialog = true },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
@@ -78,17 +80,7 @@ fun ProfileScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(modifier = Modifier.size(64.dp), shape = CircleShape, color = BrandGreenLight) {
                             Box(contentAlignment = Alignment.Center) {
-                                val isFilePath = userAvatar.startsWith("/") || userAvatar.endsWith(".jpg") || userAvatar.endsWith(".png")
-                                if (isFilePath) {
-                                    AsyncImage(
-                                        model = Uri.fromFile(File(userAvatar)),
-                                        contentDescription = "头像",
-                                        modifier = Modifier.fillMaxSize().clip(CircleShape),
-                                        contentScale = ContentScale.Crop
-                                    )
-                                } else {
-                                    Text(userAvatar, style = MaterialTheme.typography.headlineLarge)
-                                }
+                                AvatarContent(userAvatar)
                             }
                         }
                         Spacer(Modifier.width(16.dp))
@@ -99,17 +91,14 @@ fun ProfileScreen(
                         }
                         Text("✏️", style = MaterialTheme.typography.bodySmall)
                     }
-                    Spacer(Modifier.height(16.dp))
-                    Surface(shape = RoundedCornerShape(50), color = BrandGreenLight) {
-                        Text("🎯 目标 · 点击下方目标设定修改",
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium,
-                            color = BrandGreenDark)
-                    }
+
                 }
             }
 
             Spacer(Modifier.height(24.dp))
+
+            accountContent()
+            Spacer(Modifier.height(16.dp))
 
             // AI
             SectionDivider("AI 助手")
@@ -130,10 +119,12 @@ fun ProfileScreen(
             SettingsItem("🔑", "AI 模型配置", onClick = onNavigateToAiSettings)
             SettingsItem("📦", "个人食物库", onClick = onNavigateToFoodLibrary)
             SettingsItem("🌙", "深色模式", onClick = { onToggleDarkTheme(!isDarkTheme) }, trailing = {
-                Switch(checked = isDarkTheme, onCheckedChange = onToggleDarkTheme)
+                Switch(checked = isDarkTheme, onCheckedChange = feedbackToggle(onToggleDarkTheme))
             })
+            SettingsItem("🎨", "外观配色", onClick = { onNavigateToThemes(false) })
             SettingsItem("📤", "数据管理", onClick = onNavigateToDataExport)
             SettingsItem("📄", "隐私政策", onClick = onNavigateToPrivacy)
+            SettingsItem("💬", "联系我们", onClick = onContact)
             SettingsItem("ℹ️", "关于食记", onClick = onNavigateToAbout)
 
             Spacer(Modifier.height(24.dp))
@@ -155,6 +146,23 @@ fun ProfileScreen(
                     UsageRow("Token 消耗", formatTokens(aiUsage.inputTokens + aiUsage.outputTokens))
                 }
             }
+            if (!themeUnlocked) {
+                Spacer(Modifier.height(24.dp))
+                Surface(onClick = feedbackClick { onNavigateToThemes(true) }, shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("🍋🥤", style = MaterialTheme.typography.headlineSmall)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("请作者喝杯柠檬水", style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text("¥4 · 解锁外观配色", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
+                        Text("›", color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                }
+            }
             Spacer(Modifier.height(32.dp))
         }
     }
@@ -167,7 +175,7 @@ fun ProfileScreen(
 
 @Composable
 private fun SettingsItem(icon: String, label: String, onClick: () -> Unit, trailing: @Composable (() -> Unit)? = null) {
-    Surface(onClick = onClick, color = MaterialTheme.colorScheme.background) {
+    Surface(onClick = feedbackClick(onClick), color = MaterialTheme.colorScheme.background) {
         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Surface(modifier = Modifier.size(40.dp), shape = CircleShape,

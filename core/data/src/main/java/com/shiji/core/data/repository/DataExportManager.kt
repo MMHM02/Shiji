@@ -5,10 +5,10 @@ import android.net.Uri
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import android.os.Environment
-import java.io.BufferedReader
 import java.io.File
-import java.io.InputStreamReader
+import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -22,23 +22,27 @@ data class FitnessExportData(
     val cachedFoods: List<CachedFoodExportItem> = emptyList(),
     val aiProviders: List<AiProviderExportItem> = emptyList()
 )
+const val CURRENT_BACKUP_VERSION = 2
+
 @Serializable data class UserProfileData(
-    val heightCm: Double, val weightKg: Double, val goalType: String,
-    val dailyCalories: Double, val proteinTarget: Double, val carbsTarget: Double, val fatTarget: Double
+    val heightCm: Double?, val weightKg: Double?, val goalType: String,
+    val dailyCalories: Double, val proteinTarget: Double, val carbsTarget: Double, val fatTarget: Double,
+    val targetWeightKg: Double? = null
 )
 @Serializable data class FoodRecordExportItem(
     val mealType: String, val recordDate: String, val recordTime: String,
     val foodName: String, val portion: Double, val portionUnit: String,
     val calories: Double, val proteinGrams: Double, val carbsGrams: Double, val fatGrams: Double,
-    val source: String, val note: String?
+    val source: String, val note: String?, val fiberGrams: Double = 0.0, val aiModel: String? = null
 )
 @Serializable data class HealthMetricExportItem(
     val metricType: String, val value: Double, val unit: String,
-    val recordDate: String, val recordTime: String, val source: String
+    val recordDate: String, val recordTime: String, val source: String, val note: String? = null
 )
 @Serializable data class CachedFoodExportItem(
     val name: String, val caloriesPer100g: Double,
-    val proteinPer100g: Double, val carbsPer100g: Double, val fatPer100g: Double
+    val proteinPer100g: Double, val carbsPer100g: Double, val fatPer100g: Double,
+    val defaultPortion: Double = 100.0, val defaultUnit: String = "g", val useCount: Int = 0
 )
 @Serializable data class AiProviderExportItem(
     val id: String, val displayName: String, val baseUrl: String,
@@ -47,17 +51,13 @@ data class FitnessExportData(
 
 class DataExportManager {
 
-    private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
+    private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; encodeDefaults = true }
 
     fun toJson(data: FitnessExportData): String = json.encodeToString(data)
     fun fromJson(jsonString: String): FitnessExportData = json.decodeFromString(jsonString)
 
-    fun readFromUri(context: Context, uri: Uri): FitnessExportData {
-        val reader = BufferedReader(InputStreamReader(context.contentResolver.openInputStream(uri)!!))
-        val content = reader.readText()
-        reader.close()
-        return fromJson(content)
-    }
+    fun readFromUri(context: Context, uri: Uri): FitnessExportData =
+        validateBackup(requireNotNull(context.contentResolver.openInputStream(uri)).bufferedReader().use { it.readText() })
 
     /** Backup folder — inside Android/data, accessible via file manager. */
     fun backupDir(context: Context): File {
@@ -65,28 +65,54 @@ class DataExportManager {
         return File(dir, "ShiJi").also { it.mkdirs() }
     }
 
-    /**
-     * Write export to the backup folder. Deletes any existing .fitness file first
-     * (only one backup is kept at a time).
-     * @return the written file, or null on failure.
-     */
-    fun exportToFile(context: Context, data: FitnessExportData): File? {
-        val dir = backupDir(context)
-        // Remove old backups
-        dir.listFiles { f -> f.extension == "fitness" }?.forEach { it.delete() }
+    fun exportToFile(context: Context, data: FitnessExportData): File =
+        exportToDirectory(backupDir(context), data)
+
+    internal fun exportToDirectory(directory: File, data: FitnessExportData): File = synchronized(exportLock) {
+        val previousExports = listBackupFiles(directory).filter { it.name.startsWith("shiji_backup_") }
         val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
-        val file = File(dir, "shiji_backup_$stamp.fitness")
-        return try {
-            file.writeText(toJson(data))
+        val temporary = File.createTempFile("shiji_backup_${stamp}_", ".tmp", directory)
+        try {
+            FileOutputStream(temporary).use { output ->
+                output.write(toJson(data).toByteArray(Charsets.UTF_8))
+                output.fd.sync()
+            }
+            check(readBackupFile(temporary) == data)
+            val file = File(directory, "${temporary.nameWithoutExtension}.fitness")
+            Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE)
+            previousExports.forEach { it.delete() }
             file
-        } catch (_: Exception) { null }
+        } finally {
+            temporary.delete()
+        }
     }
 
     /** List .fitness files in the backup folder (typically 0 or 1). */
     fun listBackupFiles(context: Context): List<File> =
-        backupDir(context).listFiles { f -> f.extension == "fitness" }?.toList() ?: emptyList()
+        listBackupFiles(backupDir(context))
+
+    private fun listBackupFiles(directory: File): List<File> =
+        directory.listFiles { f -> f.isFile && f.extension == "fitness" }.orEmpty()
+            .sortedWith(compareByDescending<File> { it.lastModified() }.thenByDescending { it.name })
 
     /** Read a .fitness file from the backup folder. */
     fun readBackupFile(file: File): FitnessExportData =
-        fromJson(file.readText())
+        validateBackup(file.readText())
+
+    private fun validateBackup(content: String): FitnessExportData {
+        val data = fromJson(content)
+        require(data.version in 1..CURRENT_BACKUP_VERSION) { "不支持此备份版本" }
+        LocalDateTime.parse(data.exportDate, DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+        if (data.version >= 2) {
+            val fields = json.parseToJsonElement(content) as kotlinx.serialization.json.JsonObject
+            require(listOf("foodRecords", "healthMetrics", "cachedFoods", "userProfile").all(fields::containsKey)) {
+                "备份缺少必要的数据字段"
+            }
+        }
+        return data
+    }
+
+    private companion object {
+        val exportLock = Any()
+    }
 }

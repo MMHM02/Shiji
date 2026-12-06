@@ -29,12 +29,12 @@ class UserGoalDaoTest {
 
     @After fun teardown() { db.close() }
 
-    @Test fun `goal defaults to null when empty`() = runBlocking {
+    @Test fun goalDefaultsToNullWhenEmpty() = runBlocking {
         val goal = dao.getGoal().first()
         assertNull(goal)
     }
 
-    @Test fun `upsert and read goal`() = runBlocking {
+    @Test fun upsertAndReadGoal() = runBlocking {
         dao.upsert(UserGoalEntity(
             dailyCalories = 1800.0, proteinTargetGrams = 120.0,
             carbsTargetGrams = 200.0, fatTargetGrams = 60.0,
@@ -46,14 +46,14 @@ class UserGoalDaoTest {
         assertEquals("LOSE_SLOW", goal.goalType)
     }
 
-    @Test fun `upsert replaces existing singleton`() = runBlocking {
+    @Test fun upsertReplacesExistingSingleton() = runBlocking {
         dao.upsert(UserGoalEntity(dailyCalories = 2000.0, goalType = "MAINTAIN"))
         dao.upsert(UserGoalEntity(dailyCalories = 1800.0, goalType = "LOSE_SLOW"))
         val goal = dao.getGoal().first()
         assertEquals(1800.0, goal!!.dailyCalories, 0.01)
     }
 
-    @Test fun `delete removes goal`() = runBlocking {
+    @Test fun deleteRemovesGoal() = runBlocking {
         dao.upsert(UserGoalEntity(dailyCalories = 1800.0))
         dao.delete()
         assertNull(dao.getGoal().first())

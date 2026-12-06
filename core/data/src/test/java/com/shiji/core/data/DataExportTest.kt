@@ -1,12 +1,18 @@
 package com.shiji.core.data
 
+import com.shiji.core.data.entity.CachedFoodItemEntity
 import com.shiji.core.data.repository.*
+import java.io.File
+import java.time.format.DateTimeParseException
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class DataExportTest {
 
     private val manager = DataExportManager()
+    @get:Rule val folder = TemporaryFolder()
 
     @Test
     fun `serialize and deserialize fitness data`() {
@@ -52,5 +58,54 @@ class DataExportTest {
         assertEquals(1, restored.version)
         assertNull(restored.userProfile)
         assertTrue(restored.foodRecords.isEmpty())
+    }
+
+    @Test
+    fun `rejected export leaves the previous backup readable`() {
+        val previous = FitnessExportData(version = 2, exportDate = "2026-07-14T08:00:00")
+        val file = manager.exportToDirectory(folder.root, previous)
+
+        assertThrows(DateTimeParseException::class.java) {
+            manager.exportToDirectory(folder.root, previous.copy(exportDate = ""))
+        }
+
+        assertEquals(previous, manager.readBackupFile(file))
+        assertEquals(listOf(file.name), folder.root.list()!!.toList())
+        val replacement = previous.copy(exportDate = "2026-07-14T09:00:00")
+        val newFile = manager.exportToDirectory(folder.root, replacement)
+        assertFalse(file.exists())
+        assertEquals(replacement, manager.readBackupFile(newFile))
+    }
+
+    @Test
+    fun `old backup has a portion fallback and incomplete new backup is rejected`() {
+        val file = File(folder.root, "legacy.fitness")
+        file.writeText("""
+            {
+              "exportDate":"2026-07-14T08:00:00",
+              "cachedFoods":[{"name":"米饭","caloriesPer100g":116,"proteinPer100g":2,"carbsPer100g":25,"fatPer100g":0}]
+            }
+        """.trimIndent())
+        val cached = manager.readBackupFile(file).cachedFoods.single()
+        assertEquals(100.0, cached.defaultPortion, 0.0)
+        assertEquals("g", cached.defaultUnit)
+        file.writeText("""{"version":2,"exportDate":"2026-07-14T08:00:00","foodRecords":[]}""")
+        assertThrows(IllegalArgumentException::class.java) { manager.readBackupFile(file) }
+    }
+
+    @Test
+    fun `saved portion is the nutrition baseline for serving and gram units`() {
+        val meal = CachedFoodItemEntity(
+            name = "盖饭", defaultPortion = 1.0, defaultUnit = "份",
+            caloriesPer100g = 480.0, proteinPer100g = 26.5, carbsPer100g = 50.0, fatPer100g = 12.0
+        )
+        assertEquals(480.0, meal.nutritionForPortion(1.0).calories, 0.0)
+        assertEquals(
+            CachedFoodItemEntity.PortionNutrition(240.0, 13.25, 25.0, 6.0),
+            meal.nutritionForPortion(0.5)
+        )
+        val gramBased = meal.copy(defaultPortion = 200.0, defaultUnit = "g")
+        assertEquals(480.0, gramBased.nutritionForPortion(200.0).calories, 0.0)
+        assertEquals(240.0, gramBased.nutritionForPortion(100.0).calories, 0.0)
     }
 }

@@ -1,6 +1,8 @@
 package com.shiji.app.ui.foodlibrary
 
-import androidx.compose.foundation.clickable
+import com.shiji.app.ui.components.feedbackClick
+import com.shiji.app.ui.components.feedbackClickable
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -38,7 +40,7 @@ fun FoodLibraryScreen(
         topBar = {
             TopAppBar(
                 title = { Text("个人食物库", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
@@ -68,7 +70,7 @@ fun FoodLibraryScreen(
                 ) {
                     items(filtered, key = { it.id }) { item ->
                         Card(
-                            modifier = Modifier.fillMaxWidth().clickable { onSelectFood(item) },
+                            modifier = Modifier.fillMaxWidth().feedbackClickable { onSelectFood(item) },
                             shape = RoundedCornerShape(16.dp),
                             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                         ) {
@@ -86,7 +88,7 @@ fun FoodLibraryScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                IconButton(onClick = { onDeleteFood(item.id) }) {
+                                IconButton(onClick = feedbackClick { onDeleteFood(item.id) }) {
                                     Icon(Icons.Filled.Delete, "删除", tint = MaterialTheme.colorScheme.error)
                                 }
                             }
@@ -149,7 +151,7 @@ fun FoodLibraryScreen(
                 }
             },
             confirmButton = {
-                Button(onClick = {
+                Button(onClick = feedbackClick {
                     if (newName.isNotBlank()) {
                         onAddFood(CachedFoodItemEntity(
                             name = newName,
@@ -163,7 +165,7 @@ fun FoodLibraryScreen(
                     }
                 }) { Text("添加") }
             },
-            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = feedbackClick { showAddDialog = false }) { Text("取消") } }
         )
     }
 }

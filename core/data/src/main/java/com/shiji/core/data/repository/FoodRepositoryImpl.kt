@@ -7,7 +7,8 @@ import kotlinx.coroutines.flow.Flow
 
 class FoodRepositoryImpl(
     private val foodRecordDao: FoodRecordDao,
-    private val cachedFoodDao: CachedFoodDao
+    private val cachedFoodDao: CachedFoodDao,
+    private val reportOwner: () -> String? = { null }
 ) {
     fun getRecordsByDate(date: String): Flow<List<FoodRecordEntity>> =
         foodRecordDao.getRecordsByDate(date)
@@ -19,7 +20,7 @@ class FoodRepositoryImpl(
         foodRecordDao.getDailyCalories(date)
 
     suspend fun saveRecord(record: FoodRecordEntity): Long =
-        foodRecordDao.insert(record)
+        foodRecordDao.insert(record.copy(reportOwner = reportOwner()))
 
     suspend fun updateRecord(record: FoodRecordEntity) =
         foodRecordDao.update(record)
@@ -53,6 +54,6 @@ class FoodRepositoryImpl(
     suspend fun cleanOldPhotos(beforeTimestamp: Long): Int =
         foodRecordDao.deleteRecordsWithOldPhotos(beforeTimestamp)
 
-    fun getDistinctDatesWithRecords(start: String, end: String): Flow<List<String>> =
-        foodRecordDao.getDistinctDatesWithRecords(start, end)
+    fun getDistinctDatesWithRecords(): Flow<List<String>> =
+        foodRecordDao.getDistinctDatesWithRecords()
 }

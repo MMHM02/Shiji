@@ -102,7 +102,7 @@ class AiChatViewModel @Inject constructor(
         // Drop the failed/last AI bubble, then resend.
         _uiState.update { state ->
             val msgs = state.messages.toMutableList()
-            while (msgs.isNotEmpty() && msgs.last().role == ChatRole.ASSISTANT) msgs.removeLast()
+            while (msgs.isNotEmpty() && msgs.last().role == ChatRole.ASSISTANT) msgs.removeAt(msgs.lastIndex)
             state.copy(messages = msgs, isAiTyping = false)
         }
         sendMessage(lastUser.content, userName)

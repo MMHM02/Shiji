@@ -1,5 +1,7 @@
 package com.shiji.app.ui.foodconfirm
 
+import com.shiji.app.ui.components.feedbackClick
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -74,7 +76,7 @@ fun FoodConfirmContent(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MEAL_TYPE_OPTIONS.forEach { (type, label) ->
                         FilterChip(selected = selectedMealType == type,
-                            onClick = { onSetMealType(type) }, label = { Text(label) })
+                            onClick = feedbackClick { onSetMealType(type) }, label = { Text(label) })
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -83,9 +85,9 @@ fun FoodConfirmContent(
 
         Row(modifier = Modifier.fillMaxWidth().padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(52.dp),
+            OutlinedButton(onClick = feedbackClick(onCancel), modifier = Modifier.weight(1f).height(52.dp),
                 shape = RoundedCornerShape(26.dp)) { Text(cancelLabel) }
-            Button(onClick = onSave, enabled = items.isNotEmpty(),
+            Button(onClick = feedbackClick(onSave), enabled = items.isNotEmpty(),
                 modifier = Modifier.weight(1f).height(52.dp),
                 shape = RoundedCornerShape(26.dp)) { Text("保存 (${items.size}项)") }
         }
@@ -111,7 +113,7 @@ fun EditableFoodCard(
                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                     shape = RoundedCornerShape(10.dp))
                 Spacer(Modifier.width(4.dp))
-                IconButton(onClick = onRemove) {
+                IconButton(onClick = feedbackClick(onRemove)) {
                     Icon(Icons.Filled.DeleteOutline, "删除此项", tint = MaterialTheme.colorScheme.error)
                 }
             }
@@ -157,7 +159,7 @@ fun EditableFoodCard(
             }
             // Add to library
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onAddToLibrary, enabled = !libraryAdded) {
+                TextButton(onClick = feedbackClick(onAddToLibrary), enabled = !libraryAdded) {
                     Icon(if (libraryAdded) Icons.Filled.Check else Icons.Filled.Add,
                         null, modifier = Modifier.size(16.dp),
                         tint = if (libraryAdded) BrandGreen else MaterialTheme.colorScheme.onSurfaceVariant)

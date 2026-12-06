@@ -32,7 +32,7 @@
 
 适合希望养成记餐习惯、关注营养摄入、记录减脂或增肌过程的用户，也适合想了解 Compose、多模型接入和本地数据存储的 Android 开发者。
 
-> 本文按当前源码版本 **0.2.4** 编写。下载包版本以 Releases 为准。AI 营养结果是估算值，请核对份量和食物信息；健康建议不能替代专业诊疗。
+> 本文按当前源码版本 **0.2.5** 编写。下载包版本以 Releases 为准。AI 营养结果是估算值，请核对份量和食物信息；健康建议不能替代专业诊疗。
 
 ## 功能一览
 
@@ -172,18 +172,13 @@ AI 顾问会结合当日餐食、热量与三大营养素、个人目标、最�
 | 饮食记录 | 导出并可导入 |
 | 体重、饮水记录 | 导出并可导入 |
 | 部分个人目标与资料 | 导出并可导入 |
-| 个人食物库 | 导出基础营养字段；当前未包含默认份量和单位 |
+| 个人食物库 | 导出营养值、默认份量与单位。旧版备份缺少份量时按 100 g 恢复 |
 | AI 提供商信息 | 会导出元数据，当前导入逻辑不恢复它们 |
 | API Key、食物照片 | 不包含 |
 
-**导出：**确认导出后，应用将文件写入页面显示的备份目录。当前同一目录只保留一个 `.fitness` 文件，新导出会删除旧备份；需要保留多个版本时，请先把旧文件复制到其他位置。
+**导出**时可以用系统文件选择器把备份保存到「下载」等目录。**导入**时打开「我的 → 数据管理 → 选择 .fitness 文件」，从文件选择器打开备份。
 
-**导入：**将待恢复的 `.fitness` 文件放入页面显示的备份目录，再进入导入流程确认。请只放入要恢复的那一份备份，避免读取到其他文件。
-
-> **当前实现的两个注意点：**
->
-> - 备份实际位于应用专属文件目录下的 `ShiJi/`，以页面显示的完整路径为准，不能按部分界面文案假定它一定在公共「下载」目录。新版本 Android 可能限制文件管理器访问 `Android/data`。卸载前请把备份复制到应用目录之外。
-> - 虽然导入确认文案写着「覆盖」，当前代码对饮食和健康记录执行的是追加插入，重复导入可能产生重复记录；目标会更新。它不是完整设备迁移工具，新设备仍需重新配置 AI，食物库份量也应重新核对。
+确认导入会一次性替换备份覆盖的饮食记录、健康指标、食物库和目标。要保留现在的记录，先另存一份；新设备仍需重新配置 AI。
 
 ## 数据与隐私
 
@@ -215,6 +210,8 @@ flowchart LR
 开发者可从 [AI 请求适配器](core/ai/src/main/java/com/shiji/core/ai/adapters/OpenAiCompatibleAdapter.kt)、[密钥存储](core/common/src/main/java/com/shiji/core/common/security/EncryptedKeyStore.kt)、[顾问上下文](app/src/main/java/com/shiji/app/domain/ai/AdvisorContextBuilder.kt) 和 [AndroidManifest](app/src/main/AndroidManifest.xml) 核对实现。
 
 ## 从源码运行
+
+协作与开发约定见 [Gemini 交接](docs/GEMINI-HANDOFF.md)。
 
 ### 环境准备
 
@@ -257,19 +254,18 @@ chmod +x gradlew
 生成的 APK 位于：
 
 ```text
-app/build/outputs/apk/debug/app-debug.apk
+app/build/outputs/apk/standard/debug/app-standard-debug.apk
 ```
 
-Debug 包名为 `com.shiji.app.debug`，Release 包名为 `com.shiji.app`，两者使用独立的应用数据目录。
+普通版 Debug 包名为 `com.shiji.app.debug`，Release 包名为 `com.shiji.app`，两者使用独立的应用数据目录。
 
 <details>
 <summary>开发检查与 Release 构建</summary>
 
-仓库提供 ktlint、detekt、单元测试和 APK 构建工作流。本地可运行：
+仓库提供 Android Lint、单元测试和 APK 构建工作流。本地可运行：
 
 ```powershell
-.\gradlew.bat ktlintCheck
-.\gradlew.bat detekt
+.\gradlew.bat :app:lintStandardDebug
 .\gradlew.bat test
 .\gradlew.bat assembleRelease
 ```
@@ -278,7 +274,7 @@ macOS / Linux 将 `.\gradlew.bat` 替换为 `./gradlew`。设备端测试需要�
 
 当前 Release 构建会在根目录查找 `shiji-release.jks`，并读取 `RELEASE_STORE_PASSWORD`、`RELEASE_KEY_ALIAS`、`RELEASE_KEY_PASSWORD` Gradle 属性；没有该密钥文件时回退到 debug 签名。正式分发前请配置自己的签名，并妥善保管签名文件与密码。
 
-当前 CI 配置监听 `main` / `develop` 的 push 和面向 `main` 的 PR；其他分支推送不会自动触发该工作流。
+CI 会检查推送到 `master`、`main` 和 `develop` 的提交，以及面向 `master` 和 `main` 的 PR。
 
 </details>
 
@@ -293,7 +289,7 @@ macOS / Linux 将 `.\gradlew.bat` 替换为 `./gradlew`。设备端测试需要�
 | AI 网络调用 | OkHttp、Kotlinx Serialization、OpenAI 兼容接口、SSE 流式响应 |
 | 图片 | CameraX、图片预处理、Coil 3 |
 | 密钥存储 | Android Keystore、EncryptedSharedPreferences |
-| 工程检查 | Gradle、ktlint、detekt、JUnit、GitHub Actions |
+| 工程检查 | Gradle、Android Lint、JUnit、GitHub Actions |
 
 ```text
 Shiji/
@@ -346,7 +342,7 @@ Shiji/
 <details>
 <summary>换手机会自动同步吗？</summary>
 
-当前没有食记账号云同步。请参考备份说明迁移可导出的记录，照片和 API Key 不在备份中，AI 配置需要重新设置。当前导入有追加记录等限制，不建议重复导入同一个文件。
+请参考备份说明迁移记录。照片和 API Key 不包含在备份里，换设备后请重新配置 AI。
 
 </details>
 

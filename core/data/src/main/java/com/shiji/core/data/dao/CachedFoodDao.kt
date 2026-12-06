@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CachedFoodDao {
+    @Query("DELETE FROM cached_food_items")
+    suspend fun deleteAll()
 
     @Query("SELECT * FROM cached_food_items ORDER BY useCount DESC, name ASC")
     fun getAll(): Flow<List<CachedFoodItemEntity>>

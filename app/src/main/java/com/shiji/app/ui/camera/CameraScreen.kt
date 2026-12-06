@@ -1,5 +1,7 @@
 package com.shiji.app.ui.camera
 
+import com.shiji.app.ui.components.feedbackClick
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -129,7 +131,7 @@ fun CameraScreen(
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     LoadingState(message = "AI 正在识别食物...")
                                     Spacer(Modifier.height(8.dp))
-                                    TextButton(onClick = {
+                                    TextButton(onClick = feedbackClick {
                                         viewModel.cancelAnalysis(); step = CameraStep.PHOTO_CONFIRM
                                     }) { Text("取消") }
                                 }
@@ -233,7 +235,7 @@ private fun CameraPreviewContent(
             modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.Filled.Close, "返回", tint = Color.White) }
+            IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.Close, "返回", tint = Color.White) }
             Spacer(Modifier.weight(1f))
             Text("拍照识食", color = Color.White, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
@@ -246,7 +248,7 @@ private fun CameraPreviewContent(
             horizontalArrangement = Arrangement.spacedBy(48.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onGalleryClick, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = feedbackClick(onGalleryClick), modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Filled.PhotoLibrary, "相册", tint = Color.White, modifier = Modifier.size(30.dp))
             }
             // capture button
@@ -258,8 +260,8 @@ private fun CameraPreviewContent(
                 contentAlignment = Alignment.Center
             ) {
                 IconButton(
-                    onClick = {
-                        val capture = imageCapture.value ?: return@IconButton
+                    onClick = feedbackClick {
+                        val capture = imageCapture.value ?: return@feedbackClick
                         val photoFile = File(
                             context.cacheDir, "capture_${System.currentTimeMillis()}.jpg"
                         )
@@ -301,11 +303,11 @@ private fun PermissionRequestContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(24.dp))
-        Button(onClick = onRequest, shape = RoundedCornerShape(26.dp)) { Text("授权相机") }
+        Button(onClick = feedbackClick(onRequest), shape = RoundedCornerShape(26.dp)) { Text("授权相机") }
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = onGalleryClick, shape = RoundedCornerShape(26.dp)) { Text("从相册选择") }
+        OutlinedButton(onClick = feedbackClick(onGalleryClick), shape = RoundedCornerShape(26.dp)) { Text("从相册选择") }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onBack) { Text("返回") }
+        TextButton(onClick = feedbackClick(onBack)) { Text("返回") }
     }
 }
 
@@ -329,12 +331,12 @@ private fun PhotoConfirmContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OutlinedButton(
-                onClick = onRetake,
+                onClick = feedbackClick(onRetake),
                 modifier = Modifier.weight(1f).height(52.dp),
                 shape = RoundedCornerShape(26.dp)
             ) { Text("重拍") }
             Button(
-                onClick = onUse,
+                onClick = feedbackClick(onUse),
                 modifier = Modifier.weight(1f).height(52.dp),
                 shape = RoundedCornerShape(26.dp)
             ) { Text("使用照片") }
@@ -364,10 +366,10 @@ private fun AnalysisErrorContent(
         Text(body, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(24.dp))
-        Button(onClick = onPrimary, shape = RoundedCornerShape(26.dp),
+        Button(onClick = feedbackClick(onPrimary), shape = RoundedCornerShape(26.dp),
             modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(primaryLabel) }
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = onSecondary, shape = RoundedCornerShape(26.dp),
+        OutlinedButton(onClick = feedbackClick(onSecondary), shape = RoundedCornerShape(26.dp),
             modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(secondaryLabel) }
     }
 }
