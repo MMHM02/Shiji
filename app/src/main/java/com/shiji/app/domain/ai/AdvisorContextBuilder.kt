@@ -1,6 +1,7 @@
 package com.shiji.app.domain.ai
 
 import com.shiji.core.ai.api.AdvisorContext
+import com.shiji.core.common.i18n.tr
 import com.shiji.core.data.dao.HealthMetricDao
 import com.shiji.core.data.dao.UserGoalDao
 import com.shiji.core.data.entity.UserGoalEntity
@@ -40,9 +41,11 @@ class AdvisorContextBuilder @Inject constructor(
 
         val latestWeight = healthMetricDao.getByType("WEIGHT").first().firstOrNull()
 
-        val mealsText = if (todayRecords.isEmpty()) "暂无记录"
-        else todayRecords.groupBy { it.mealType }.entries.joinToString("；") { (meal, rs) ->
-            "${mealTypeLabel(meal)}: ${rs.joinToString("、") { it.foodName }}"
+        val noneYet = tr("暂无记录", "暫無紀錄", "None yet", "記録なし", "Sin registros", "Aucun repas")
+        val noData = tr("暂无数据", "暫無數據", "No data", "データなし", "Sin datos", "Aucune donnée")
+        val mealsText = if (todayRecords.isEmpty()) noneYet
+        else todayRecords.groupBy { it.mealType }.entries.joinToString("; ") { (meal, rs) ->
+            "${mealTypeLabel(meal)}: ${rs.joinToString(", ") { it.foodName }}"
         }
 
         return AdvisorContext(
@@ -55,9 +58,9 @@ class AdvisorContextBuilder @Inject constructor(
             carbsGoalText = "${goal.carbsTargetGrams.toInt()} g",
             todayFatText = "${todayFat.toInt()} g",
             fatGoalText = "${goal.fatTargetGrams.toInt()} g",
-            weightText = latestWeight?.let { "${it.value} kg" } ?: "暂无记录",
+            weightText = latestWeight?.let { "${it.value} kg" } ?: noneYet,
             goalTypeText = goalTypeLabel(goal.goalType),
-            weekAvgCaloriesText = weekAvg?.let { "${it.toInt()} kcal" } ?: "暂无数据",
+            weekAvgCaloriesText = weekAvg?.let { "${it.toInt()} kcal" } ?: noData,
             todayMealsText = mealsText
         )
     }
@@ -69,18 +72,18 @@ class AdvisorContextBuilder @Inject constructor(
     }
 
     private fun mealTypeLabel(mealType: String) = when (mealType) {
-        "BREAKFAST" -> "早餐"
-        "LUNCH" -> "午餐"
-        "DINNER" -> "晚餐"
-        "SNACK" -> "加餐"
+        "BREAKFAST" -> tr("早餐", "早餐", "Breakfast", "朝食", "Desayuno", "Petit-déjeuner")
+        "LUNCH" -> tr("午餐", "午餐", "Lunch", "昼食", "Almuerzo", "Déjeuner")
+        "DINNER" -> tr("晚餐", "晚餐", "Dinner", "夕食", "Cena", "Dîner")
+        "SNACK" -> tr("加餐", "點心", "Snack", "間食", "Snack", "Collation")
         else -> mealType
     }
 
     private fun goalTypeLabel(goalType: String) = when (goalType) {
-        "LOSE_FAST" -> "快速减脂"
-        "LOSE_SLOW" -> "温和减脂"
-        "GAIN_SLOW" -> "缓慢增肌"
-        "GAIN_FAST" -> "快速增肌"
-        else -> "保持健康"
+        "LOSE_FAST" -> tr("快速减脂", "快速減脂", "Fast fat loss", "急速減量", "Pérdida rápida", "Perte rapide")
+        "LOSE_SLOW" -> tr("温和减脂", "溫和減脂", "Steady fat loss", "緩やかな減量", "Pérdida gradual", "Perte modérée")
+        "GAIN_SLOW" -> tr("缓慢增肌", "緩慢增肌", "Lean muscle gain", "緩やかな増量", "Ganancia limpia", "Prise de masse douce")
+        "GAIN_FAST" -> tr("快速增肌", "快速增肌", "Muscle gain", "積極的増量", "Volumen muscular", "Prise de masse")
+        else -> tr("保持健康", "保持健康", "Maintain health", "健康維持", "Mantener peso", "Maintien")
     }
 }

@@ -4,6 +4,7 @@ import com.shiji.core.ai.adapters.OpenAiCompatibleAdapter
 import com.shiji.core.ai.api.*
 import com.shiji.core.ai.config.AiConfigRepository
 import com.shiji.core.ai.usage.AiUsageTracker
+import com.shiji.core.common.i18n.tr
 import com.shiji.core.common.result.Result
 import com.shiji.core.data.entity.AiProviderEntity
 import kotlinx.coroutines.CoroutineScope
@@ -43,12 +44,12 @@ class AiServiceManager(
 
         /** Short label for UI chips, e.g. "DeepSeek · deepseek-chat". */
         val chatLabel: String
-            get() = if (chatModel != null) "${providerName(chatProviderId)} · $chatModel" else "未配置"
+            get() = if (chatModel != null) "${providerName(chatProviderId)} · $chatModel" else tr("未配置", "未設定", "Not configured", "未設定", "Sin configurar", "Non configuré")
 
         fun providerName(providerId: String?): String =
             providers.firstOrNull { it.id == providerId }?.displayName
-                ?: ProviderCatalog.byId(providerId ?: "")?.displayName
-                ?: providerId ?: "未配置"
+                ?: ProviderCatalog.byId(providerId ?: "")?.localizedName()
+                ?: providerId ?: tr("未配置", "未設定", "Not configured", "未設定", "Sin configurar", "Non configuré")
     }
 
     private val _clients = MutableStateFlow(AiClients())
@@ -71,16 +72,17 @@ class AiServiceManager(
         val chatSlot = configRepository.getChatSlot()
         val visionSlot = configRepository.getVisionSlot()
 
-        fun buildAdapter(slot: Pair<String, String>?): OpenAiCompatibleAdapter? {
+        fun buildAdapter(slot: Pair<String, String>?, isVisionSlot: Boolean): OpenAiCompatibleAdapter? {
             if (slot == null) return null
             val (providerId, model) = slot
             val key = configRepository.getApiKey(providerId) ?: return null
             val provider = providers.firstOrNull { it.id == providerId } ?: return null
+            val catalogSpec = ProviderCatalog.byId(providerId)
             return OpenAiCompatibleAdapter(
                 apiKey = key,
                 baseUrl = provider.baseUrl,
                 modelName = model,
-                isVisionCapable = provider.isVisionCapable,
+                isVisionCapable = provider.isVisionCapable || catalogSpec?.isVisionCapable == true || isVisionSlot,
                 okHttpClient = okHttpClient
             )
         }
@@ -92,8 +94,8 @@ class AiServiceManager(
                 chatModel = chatSlot?.second,
                 visionProviderId = visionSlot?.first,
                 visionModel = visionSlot?.second,
-                chatAdapter = buildAdapter(chatSlot),
-                visionAdapter = buildAdapter(visionSlot)
+                chatAdapter = buildAdapter(chatSlot, isVisionSlot = false),
+                visionAdapter = buildAdapter(visionSlot, isVisionSlot = true)
             )
         }
     }
@@ -151,7 +153,14 @@ class AiServiceManager(
         val snapshot = _clients.value
         val adapter = snapshot.visionAdapter
             ?: return Result.Error(
-                AiException.NotConfigured("尚未配置视觉模型，请先在 AI 配置中选择支持视觉的模型")
+                AiException.NotConfigured(tr(
+                    "尚未配置视觉模型，请先在 AI 配置中选择支持视觉的模型",
+                    "尚未設定視覺模型，請先在 AI 設定中選擇支援視覺的模型",
+                    "No vision model configured — select one in AI Settings first",
+                    "画像認識モデルが未設定です。AI設定から選択してください",
+                    "Falta modelo visual; configúralo en Ajustes de IA",
+                    "Aucun modèle vision configuré ; sélectionnez-en un dans Paramètres IA"
+                ))
             )
         val result = adapter.analyzeFoodImage(imageBytes, mimeType)
         usageTracker.record(
@@ -193,8 +202,8 @@ class AiServiceManager(
         apiKey: String,
         model: String
     ): Result<Unit> {
-        if (apiKey.isBlank()) return Result.Error(AiException.Unauthorized("API Key 不能为空"))
-        if (baseUrl.isBlank()) return Result.Error(AiException.NotFound("接口地址不能为空"))
+        if (apiKey.isBlank()) return Result.Error(AiException.Unauthorized(tr("API Key 不能为空", "API Key 不能為空", "API Key cannot be empty", "API Key を入力してください", "La API Key no puede estar vacía", "La clé API est requise")))
+        if (baseUrl.isBlank()) return Result.Error(AiException.NotFound(tr("接口地址不能为空", "介面位址不能為空", "Base URL cannot be empty", "API URL を入力してください", "La URL base no puede estar vacía", "L'URL de l'API est requise")))
         val probe = OpenAiCompatibleAdapter(
             apiKey = apiKey.trim(),
             baseUrl = baseUrl.trim(),

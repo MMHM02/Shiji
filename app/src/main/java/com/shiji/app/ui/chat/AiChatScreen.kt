@@ -1,5 +1,6 @@
 package com.shiji.app.ui.chat
 
+import com.shiji.app.ui.components.MarkdownText
 import com.shiji.app.ui.components.feedbackClick
 import com.shiji.app.ui.components.feedbackClickable
 
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shiji.app.ui.i18n.t
 import com.shiji.core.ai.api.ChatRole
 import kotlinx.coroutines.launch
 
@@ -62,18 +64,18 @@ fun AiChatScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("AI 营养顾问", fontWeight = FontWeight.SemiBold)
+                        Text(t("AI 营养顾问", "AI 營養顧問", "AI Nutritionist", "AI 栄養アドバイザー", "Asesor IA", "Conseiller IA"), fontWeight = FontWeight.SemiBold)
                         if (uiState.aiConfigured) {
                             Text(uiState.modelLabel, style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 },
-                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, t("返回", "返回", "Back", "戻る", "Volver", "Retour")) } },
                 actions = {
                     if (uiState.messages.isNotEmpty()) {
                         IconButton(onClick = feedbackClick { showClearDialog = true }) {
-                            Icon(Icons.Filled.DeleteOutline, "清空对话",
+                            Icon(Icons.Filled.DeleteOutline, t("清空对话", "清空對話", "Clear chat", "履歴を消去", "Vaciar chat", "Effacer"),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -127,7 +129,10 @@ fun AiChatScreen(
                         value = inputText,
                         onValueChange = { inputText = it },
                         placeholder = {
-                            Text(if (uiState.aiConfigured) "输入你的问题..." else "配置 AI 后即可提问")
+                            Text(
+                                if (uiState.aiConfigured) t("输入你的问题...", "輸入你的問題...", "Ask a question...", "質問を入力...", "Escribe tu duda...", "Posez votre question...")
+                                else t("配置 AI 后即可提问", "設定 AI 後即可提問", "Configure AI to ask questions", "AI 設定後に質問できます", "Configura la IA para preguntar", "Configurez l'IA pour discuter")
+                            )
                         },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(24.dp),
@@ -147,13 +152,13 @@ fun AiChatScreen(
                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                                 contentColor = MaterialTheme.colorScheme.onErrorContainer
                             )
-                        ) { Icon(Icons.Filled.Stop, "停止生成") }
+                        ) { Icon(Icons.Filled.Stop, t("停止生成", "停止生成", "Stop", "停止", "Detener", "Arrêter")) }
                     } else {
                         FilledIconButton(
                             onClick = feedbackClick { viewModel.sendMessage(inputText, userName); inputText = "" },
                             enabled = inputText.isNotBlank() && uiState.aiConfigured,
                             modifier = Modifier.size(48.dp)
-                        ) { Icon(Icons.AutoMirrored.Filled.Send, "发送") }
+                        ) { Icon(Icons.AutoMirrored.Filled.Send, t("发送", "傳送", "Send", "送信", "Enviar", "Envoyer")) }
                     }
                 }
             }
@@ -163,14 +168,14 @@ fun AiChatScreen(
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
-            title = { Text("清空对话记录？") },
-            text = { Text("当前对话内容将被清除，此操作不可撤销。") },
+            title = { Text(t("清空对话记录？", "清空對話紀錄？", "Clear chat history?", "会話履歴を消去しますか？", "¿Borrar historial?", "Effacer la discussion ?")) },
+            text = { Text(t("当前对话内容将被清除，此操作不可撤销。", "目前對話內容將被清除，此操作無法復原。", "Current messages will be deleted permanently.", "現在の会話内容がすべて消去されます。", "Los mensajes actuales se borrarán de forma permanente.", "Les messages actuels seront définitivement supprimés.")) },
             confirmButton = {
                 TextButton(onClick = feedbackClick { viewModel.clearHistory(); showClearDialog = false }) {
-                    Text("清空", color = MaterialTheme.colorScheme.error)
+                    Text(t("清空", "清空", "Clear", "消去", "Borrar", "Effacer"), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = feedbackClick { showClearDialog = false }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = feedbackClick { showClearDialog = false }) { Text(t("取消", "取消", "Cancel", "キャンセル", "Cancelar", "Annuler")) } }
         )
     }
 }
@@ -188,12 +193,12 @@ private fun AiNotConfiguredCard(onNavigateToAiSettings: () -> Unit) {
             Text("🔑", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("尚未配置 AI 模型", fontWeight = FontWeight.SemiBold)
-                Text("配置你自己的 API Key，即可拥有私人 AI 营养顾问",
+                Text(t("尚未配置 AI 模型", "尚未設定 AI 模型", "AI Model Not Set", "AI モデルが未設定です", "Modelo IA sin configurar", "Modèle IA non configuré"), fontWeight = FontWeight.SemiBold)
+                Text(t("配置你自己的 API Key，即可拥有私人 AI 营养顾问", "設定你自己的 API Key，即可擁有私人 AI 營養顧問", "Add your own API Key to start chatting with your advisor", "API Key を設定すると専属アドバイザーが利用できます", "Añade tu propia API Key para activar tu asesor personal", "Ajoutez votre clé API pour discuter avec votre conseiller"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TextButton(onClick = feedbackClick(onNavigateToAiSettings)) { Text("去配置") }
+            TextButton(onClick = feedbackClick(onNavigateToAiSettings)) { Text(t("去配置", "去設定", "Setup", "設定", "Configurar", "Configurer")) }
         }
     }
 }
@@ -210,9 +215,11 @@ private fun WelcomeCard(
     ) {
         Text("🤖", style = MaterialTheme.typography.displayMedium)
         Spacer(Modifier.height(12.dp))
-        Text("我是你的私人营养顾问", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(t("我是你的私人营养顾问", "我是你的私人營養顧問", "Your Personal Nutrition Advisor", "パーソナル栄養アドバイザー", "Tu asesor nutricional IA", "Votre conseiller nutrition IA"),
+            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(4.dp))
-        Text("我会结合你的饮食记录和目标来回答", style = MaterialTheme.typography.bodyMedium,
+        Text(t("我会结合你的饮食记录和目标来回答", "我會結合你的飲食紀錄和目標來回答", "I tailor answers to your actual meals and targets", "あなたの食事記録と目標に合わせて回答します", "Respondo basándome en tus comidas y objetivos reales", "Mes réponses s'appuient sur vos repas et objectifs"),
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(20.dp))
         suggestions.forEach { q ->
@@ -247,7 +254,7 @@ private fun ChatBubbleRow(
 
         Column(horizontalAlignment = if (isUser) Alignment.End else Alignment.Start) {
             Surface(
-                modifier = Modifier.widthIn(max = 300.dp),
+                modifier = Modifier.widthIn(max = 316.dp),
                 shape = if (isUser) RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp)
                         else RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp),
                 color = when {
@@ -256,19 +263,28 @@ private fun ChatBubbleRow(
                     else -> MaterialTheme.colorScheme.surfaceVariant
                 }
             ) {
-                Row(
+                val ink = when {
+                    msg.isError -> MaterialTheme.colorScheme.onErrorContainer
+                    isUser -> MaterialTheme.colorScheme.onPrimary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                Column(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.Bottom
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(
-                        msg.content,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = when {
-                            msg.isError -> MaterialTheme.colorScheme.onErrorContainer
-                            isUser -> MaterialTheme.colorScheme.onPrimary
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
+                    if (isUser || msg.isError) {
+                        Text(
+                            msg.content,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = ink
+                        )
+                    } else if (msg.content.isNotBlank()) {
+                        MarkdownText(
+                            markdown = msg.content,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = ink
+                        )
+                    }
                     if (msg.isStreaming) StreamingCursor()
                 }
             }
@@ -283,11 +299,11 @@ private fun ChatBubbleRow(
                         TextButton(onClick = feedbackClick(onRetry), contentPadding = PaddingValues(horizontal = 8.dp)) {
                             Icon(Icons.Filled.Refresh, null, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("重试", style = MaterialTheme.typography.labelSmall)
+                            Text(t("重试", "重試", "Retry", "再試行", "Reintentar", "Réessayer"), style = MaterialTheme.typography.labelSmall)
                         }
                     } else {
                         Text(
-                            "复制",
+                            t("复制", "複製", "Copy", "コピー", "Copiar", "Copier"),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier

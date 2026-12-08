@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Diagonal dawn sky: deep morning cerulean through pastel mist into warm rose -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="14"
+                android:startY="12"
+                android:endX="94"
+                android:endY="96">
+                <item android:offset="0" android:color="#2884BA" />
+                <item android:offset="0.34" android:color="#5BCEFA" />
+                <item android:offset="0.62" android:color="#BFAFD9" />
+                <item android:offset="1" android:color="#E57F9C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Cool morning sky depth at top-left -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="24"
+                android:centerY="22"
+                android:gradientRadius="62">
+                <item android:offset="0" android:color="#526DD7FF" />
+                <item android:offset="0.7" android:color="#1A5BCEFA" />
+                <item android:offset="1" android:color="#005BCEFA" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft warm rose-pearl dawn bloom near the horizon (kept balanced for white-chip & launcher contrast) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="76"
+                android:centerY="72"
+                android:gradientRadius="56">
+                <item android:offset="0" android:color="#99FFF0F5" />
+                <item android:offset="0.48" android:color="#7AF5A9B8" />
+                <item android:offset="1" android:color="#00F5A9B8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle curved dawn horizon wave -->
+    <path android:pathData="M0,67 Q52,51 108,65 L108,108 L0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="54"
+                android:endX="54"
+                android:endY="108">
+                <item android:offset="0" android:color="#26FFFFFF" />
+                <item android:offset="0.5" android:color="#26F5A9B8" />
+                <item android:offset="1" android:color="#00E57F9C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

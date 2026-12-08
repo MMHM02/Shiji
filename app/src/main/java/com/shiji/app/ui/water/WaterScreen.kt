@@ -1,6 +1,8 @@
 package com.shiji.app.ui.water
 
+import com.shiji.app.ui.components.CustomWaterSheet
 import com.shiji.app.ui.components.feedbackClick
+import com.shiji.app.ui.i18n.t
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,7 +17,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shiji.app.ui.theme.BrandGreen
 import com.shiji.app.ui.theme.Fat
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,9 +38,9 @@ fun WaterScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("水分摄入", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
-                actions = { IconButton(onClick = feedbackClick { showGoalDialog = true }) { Icon(Icons.Filled.Settings, "目标") } },
+                title = { Text(t("水分摄入", "水分攝取", "Water Intake", "水分摂取", "Hidratación", "Hydratation"), fontWeight = FontWeight.SemiBold) },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, t("返回", "返回", "Back", "戻る", "Volver", "Retour")) } },
+                actions = { IconButton(onClick = feedbackClick { showGoalDialog = true }) { Icon(Icons.Filled.Settings, t("目标", "目標", "Goal", "目標", "Meta", "Objectif")) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
@@ -68,7 +69,8 @@ fun WaterScreen(
                             trackColor = androidx.compose.ui.graphics.Color.White.copy(0.3f))
                         if (progress >= 1f) {
                             Spacer(Modifier.height(8.dp))
-                            Text("✅ 今日目标达成！", color = androidx.compose.ui.graphics.Color.White,
+                            Text("✅ ${t("今日目标达成！", "今日目標達成！", "Daily goal reached!", "今日の目標達成！", "¡Meta diaria cumplida!", "Objectif atteint !")}",
+                                color = androidx.compose.ui.graphics.Color.White,
                                 fontWeight = FontWeight.SemiBold)
                         }
                     }
@@ -77,9 +79,11 @@ fun WaterScreen(
 
             // Quick add
             item {
-                Text("快速加水", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                Text(t("快速加水", "快速加水", "Quick Add", "クイック追加", "Añadir rápido", "Ajout rapide"),
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.fillMaxWidth())
-                Text("点击水量后确认，避免误触", style = MaterialTheme.typography.bodySmall,
+                Text(t("点击水量后确认，避免误触", "點擊水量後確認，避免誤觸", "Tap a preset and confirm to prevent accidental taps", "誤操作を防ぐためタップ後に確認します", "Pulsa un valor y confirma para evitar toques accidentales", "Appuyez et confirmez pour éviter les erreurs"),
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 Row(
@@ -97,8 +101,8 @@ fun WaterScreen(
                         onClick = feedbackClick { showCustom = true },
                         shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = BrandGreen)
-                    ) { Text("自定义", style = MaterialTheme.typography.labelSmall, color = BrandGreen) }
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
+                    ) { Text(t("自定义", "自訂", "Custom", "カスタム", "Más", "Autre"), style = MaterialTheme.typography.labelSmall) }
                 }
             }
 
@@ -110,8 +114,17 @@ fun WaterScreen(
                     Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("💡", style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.width(12.dp))
-                        Text("每日建议饮水 ${waterGoalMl}ml\n运动后适当增加 500-1000ml",
-                            style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            t(
+                                "每日建议饮水 ${waterGoalMl}ml\n运动后适当增加 500-1000ml",
+                                "每日建議飲水 ${waterGoalMl}ml\n運動後適當增加 500-1000ml",
+                                "Recommended daily intake: ${waterGoalMl}ml\nAdd 500–1000ml after exercise",
+                                "1日の目安: ${waterGoalMl}ml\n運動後は 500〜1000ml 多めに補給しましょう",
+                                "Meta recomendada: ${waterGoalMl}ml\nAñade 500–1000ml tras entrenar",
+                                "Objectif conseillé : ${waterGoalMl}ml\nAjoutez 500–1000ml après le sport"
+                            ),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
                 }
             }
@@ -123,7 +136,7 @@ fun WaterScreen(
     if (showConfirm && confirmMl > 0) {
         AlertDialog(
             onDismissRequest = { showConfirm = false },
-            title = { Text("确认加水量", textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            title = { Text(t("确认加水量", "確認加水量", "Confirm Water", "追加量を確認", "Confirmar agua", "Confirmer l'ajout"), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
@@ -134,36 +147,30 @@ fun WaterScreen(
             confirmButton = {
                 Button(onClick = feedbackClick { onAddWater(confirmMl); showConfirm = false },
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandGreen),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-                    Text("确定", color = androidx.compose.ui.graphics.Color.White)
+                    Text(t("确定", "確定", "Confirm", "確定", "Confirmar", "Confirmer"))
                 }
             },
-            dismissButton = { TextButton(onClick = feedbackClick { showConfirm = false }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = feedbackClick { showConfirm = false }) { Text(t("取消", "取消", "Cancel", "キャンセル", "Cancelar", "Annuler")) } }
         )
     }
 
-    // Custom amount dialog
+    // Custom amount sliding sheet
     if (showCustom) {
-        var customMl by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showCustom = false },
-            title = { Text("自定义水量") },
-            text = {
-                OutlinedTextField(value = customMl,
-                    onValueChange = { customMl = it.filter { c -> c.isDigit() } },
-                    label = { Text("水量 (ml)") }, singleLine = true, shape = RoundedCornerShape(12.dp))
+        CustomWaterSheet(
+            title = t("自定义水量", "自訂水量", "Custom Amount", "カスタム量", "Cantidad", "Quantité"),
+            waterMl = waterMl,
+            goalMl = waterGoalMl,
+            accentColor = Fat,
+            onClose = { showCustom = false },
+            onConfirm = { ml ->
+                onAddWater(ml)
+                showCustom = false
             },
-            confirmButton = {
-                Button(onClick = feedbackClick {
-                    (customMl.toIntOrNull() ?: 0).let { if (it > 0) { onAddWater(it); showCustom = false } }
-                }, enabled = customMl.toIntOrNull()?.let { it > 0 } == true,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandGreen)) {
-                    Text("确认添加", color = androidx.compose.ui.graphics.Color.White)
-                }
-            },
-            dismissButton = { TextButton(onClick = feedbackClick { showCustom = false }) { Text("取消") } }
+            onEditGoal = {
+                showCustom = false
+                showGoalDialog = true
+            }
         )
     }
 
@@ -172,16 +179,17 @@ fun WaterScreen(
         var goalInput by remember { mutableStateOf(waterGoalMl.toString()) }
         AlertDialog(
             onDismissRequest = { showGoalDialog = false },
-            title = { Text("每日饮水目标") },
+            title = { Text(t("每日饮水目标", "每日飲水目標", "Daily Water Goal", "1日の水分目標", "Meta diaria de agua", "Objectif hydrique")) },
             text = {
                 OutlinedTextField(value = goalInput,
                     onValueChange = { goalInput = it.filter { c -> c.isDigit() } },
-                    label = { Text("目标 (ml)") }, singleLine = true, shape = RoundedCornerShape(12.dp))
+                    label = { Text(t("目标 (ml)", "目標 (ml)", "Goal (ml)", "目標 (ml)", "Meta (ml)", "Objectif (ml)")) },
+                    singleLine = true, shape = RoundedCornerShape(12.dp))
             },
             confirmButton = { TextButton(onClick = feedbackClick {
                 (goalInput.toIntOrNull() ?: waterGoalMl).let { if (it > 0) onSetWaterGoal(it) }; showGoalDialog = false
-            }) { Text("保存") } },
-            dismissButton = { TextButton(onClick = feedbackClick { showGoalDialog = false }) { Text("取消") } }
+            }) { Text(t("保存", "儲存", "Save", "保存", "Guardar", "Enregistrer")) } },
+            dismissButton = { TextButton(onClick = feedbackClick { showGoalDialog = false }) { Text(t("取消", "取消", "Cancel", "キャンセル", "Cancelar", "Annuler")) } }
         )
     }
 }

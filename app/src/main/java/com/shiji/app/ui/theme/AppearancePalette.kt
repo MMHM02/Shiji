@@ -5,13 +5,22 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import com.shiji.core.common.i18n.tr
 
 internal enum class AppearanceTone(val label: String, val suggestedHex: String) {
     Secondary("辅助色", "#F5A9B8"),
     Tertiary("点缀色", "#BD98C6"),
     Background("页面底色", "#DCEFFF"),
     Surface("卡片底色", "#FAE3EE"),
-    Navigation("导航高亮", "#5BCEFA")
+    Navigation("导航高亮", "#5BCEFA");
+
+    fun localizedLabel(): String = when (this) {
+        Secondary -> tr("辅助色", "輔助色", "Secondary", "サブカラー", "Secundario", "Secondaire")
+        Tertiary -> tr("点缀色", "點綴色", "Tertiary", "アクセント", "Terciario", "Tertiaire")
+        Background -> tr("页面底色", "頁面底色", "Background", "背景色", "Fondo", "Arrière-plan")
+        Surface -> tr("卡片底色", "卡片底色", "Surface", "カード背景", "Tarjeta", "Surface")
+        Navigation -> tr("导航高亮", "導覽高亮", "Nav Tint", "ナビ強調", "Navegación", "Navigation")
+    }
 }
 
 internal val LocalNavigationColor = staticCompositionLocalOf<Color?> { null }

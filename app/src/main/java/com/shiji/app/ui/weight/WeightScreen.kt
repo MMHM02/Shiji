@@ -2,6 +2,7 @@ package com.shiji.app.ui.weight
 
 import com.shiji.app.ui.components.feedbackClick
 import com.shiji.app.ui.components.trendCurve
+import com.shiji.app.ui.i18n.t
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -49,9 +50,9 @@ fun WeightScreen(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text("体重追踪", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
-                actions = { IconButton(onClick = feedbackClick { showAddDialog = true }) { Icon(Icons.Filled.Add, "记录") } },
+                title = { Text(t("体重追踪", "體重追蹤", "Weight Tracker", "体重管理", "Control de peso", "Suivi du poids"), fontWeight = FontWeight.SemiBold) },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, t("返回", "返回", "Back", "戻る", "Volver", "Retour")) } },
+                actions = { IconButton(onClick = feedbackClick { showAddDialog = true }) { Icon(Icons.Filled.Add, t("记录", "紀錄", "Log", "記録", "Registrar", "Ajouter")) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         }
@@ -67,7 +68,8 @@ fun WeightScreen(
                 WeightGlassCard(radius = 28, accent = .19f) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 29.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("当前体重", style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant)
+                        Text(t("当前体重", "目前體重", "Current Weight", "現在の体重", "Peso actual", "Poids actuel"),
+                            style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant)
                         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(latestWeight?.toString() ?: "—",
                                 fontFamily = FontFamily.Monospace, fontSize = 48.sp, fontWeight = FontWeight.Bold,
@@ -84,11 +86,13 @@ fun WeightScreen(
                     WeightGlassCard(radius = 22, accent = .105f) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("体重趋势", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Text(t("体重趋势", "體重趨勢", "Weight Trend", "体重推移", "Tendencia", "Tendance"),
+                                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    val daysUnit = t("天", "天", "d", "日", "d", "j")
                                     listOf(7, 30, 90).forEach { days ->
                                         FilterChip(selected = selectedRange == days, onClick = feedbackClick { selectedRange = days },
-                                            label = { Text("${days}天") })
+                                            label = { Text("$days$daysUnit") })
                                     }
                                 }
                             }
@@ -128,12 +132,15 @@ fun WeightScreen(
                 }
             }
 
-            item { Text("历史记录", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
+            item { Text(t("历史记录", "歷史紀錄", "History", "履歴", "Historial", "Historique"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
             if (isEmpty) {
                 item {
                     Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text("还没有体重记录\n点击右上角 + 添加第一条", style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            t("还没有体重记录\n点击右上角 + 添加第一条", "還沒有體重紀錄\n點擊右上角 + 新增第一筆", "No weight entries yet\nTap + above to log your first", "まだ体重の記録がありません\n右上の + から追加してください", "Aún no hay registros de peso\nPulsa + arriba para añadir", "Aucune mesure pour l'instant\nAppuyez sur + ci-dessus"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

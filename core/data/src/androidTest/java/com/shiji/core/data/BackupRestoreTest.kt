@@ -101,4 +101,25 @@ class BackupRestoreTest {
         repository.restore(backup.copy(userProfile = null))
         assertNull(db.userGoalDao().getGoal().first())
     }
+
+    @Test
+    fun restoredDataPersistsAfterDeletingSourceFileAndCanReExport() = runBlocking {
+        val tempDir = ApplicationProvider.getApplicationContext<android.content.Context>().cacheDir
+        val codec = DataExportManager()
+        val sourceFile = java.io.File(tempDir, "temp_import_test.fitness")
+        val withOwner = backup.copy(
+            foodRecords = listOf(meal.copy(reportOwner = "alice"))
+        )
+        sourceFile.writeText(codec.toJson(withOwner))
+
+        val loaded = codec.readBackupFile(sourceFile)
+        repository.restore(loaded)
+        assertTrue(sourceFile.delete())
+
+        val reExported = repository.snapshot()
+        assertEquals(withOwner.foodRecords, reExported.foodRecords)
+        assertEquals(withOwner.healthMetrics, reExported.healthMetrics)
+        assertEquals(withOwner.cachedFoods, reExported.cachedFoods)
+        assertEquals(withOwner.userProfile, reExported.userProfile)
+    }
 }

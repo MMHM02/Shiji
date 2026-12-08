@@ -6,6 +6,7 @@
         The visual styling is handled by ShiJiTheme.kt (Material 3 Compose).
     -->
     <style name="Theme.ShiJi" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FAFAFA</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowTranslucentStatus">true</item>

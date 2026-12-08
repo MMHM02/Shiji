@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shiji.app.R
+import com.shiji.core.common.i18n.tr
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -101,7 +102,7 @@ class SoftwareViewModel @Inject constructor(@ApplicationContext context: Context
             mutableState.value = SoftwareState(checked = versionCheck.isSuccess, update = versionCheck.getOrNull()?.update,
                 published = versionCheck.getOrNull()?.published == true,
                 notices = announcements.getOrNull(), error = if (versionCheck.isFailure || announcements.isFailure)
-                    "部分内容暂时无法获取，请稍后重试。" else null)
+                    tr("部分内容暂时无法获取，请稍后重试。", "部分內容暫時無法取得，請稍後重試。", "Some info couldn't be loaded — try again later.", "一部の情報を取得できませんでした。後ほど再試行してください。", "No se pudo cargar parte del contenido; inténtalo luego.", "Contenu partiellement indisponible, réessayez plus tard.") else null)
         }
     }
 

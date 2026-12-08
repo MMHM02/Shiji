@@ -1,6 +1,7 @@
 package com.shiji.core.ai.config
 
 import com.shiji.core.ai.api.ProviderCatalog
+import com.shiji.core.common.i18n.tr
 import com.shiji.core.common.security.EncryptedKeyStore
 import com.shiji.core.data.dao.AiProviderDao
 import com.shiji.core.data.datastore.UserPreferences
@@ -41,7 +42,14 @@ class AiConfigRepository(
         isVisionCapable: Boolean,
         apiKey: String
     ) {
-        encryptedKeyStore.saveKey(providerId, apiKey.trim())
+        val trimmedKey = apiKey.trim()
+        if (trimmedKey.isNotEmpty()) {
+            encryptedKeyStore.saveKey(providerId, trimmedKey)
+        } else {
+            require(!encryptedKeyStore.getKey(providerId).isNullOrBlank()) {
+                tr("API Key 不能为空", "API Key 不能為空", "API Key cannot be empty", "API Key を入力してください", "La API Key no puede estar vacía", "La clé API est requise")
+            }
+        }
         aiProviderDao.upsert(
             AiProviderEntity(
                 id = providerId,

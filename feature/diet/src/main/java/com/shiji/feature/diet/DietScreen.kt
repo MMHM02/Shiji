@@ -7,7 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import com.shiji.core.common.i18n.tr
 
 /**
  * Diet feature main screen — skeleton for Phase 0.
@@ -20,7 +20,7 @@ fun DietScreen(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "饮食记录",
+            text = tr("饮食记录", "飲食紀錄", "Food Log", "食事記録", "Registro de comidas", "Journal alimentaire"),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground
         )

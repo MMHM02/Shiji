@@ -18,6 +18,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shiji.app.ui.i18n.currentLang
+import com.shiji.app.ui.i18n.t
+import com.shiji.core.common.i18n.I18nFormats
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -37,8 +40,11 @@ internal fun RecordDateSheet(
             .padding(bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(start = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("选择日期", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                TextButton(onClick = feedbackClick { onSelectDate(LocalDate.now()) }) { Text("回到今天") }
+                Text(t("选择日期", "選擇日期", "Select Date", "日付を選択", "Elegir fecha", "Choisir la date"),
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                TextButton(onClick = feedbackClick { onSelectDate(LocalDate.now()) }) {
+                    Text(t("回到今天", "回到今天", "Today", "今日", "Hoy", "Aujourd'hui"))
+                }
             }
             RecordCalendar(selectedDate, datesWithRecords, onSelectDate,
                 modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth())
@@ -61,6 +67,7 @@ fun RecordCalendar(
     val days = (0 until 42).map { calendarStart.plusDays(it.toLong()) }
     val colors = MaterialTheme.colorScheme
     val recordColor = colors.primary.copy(alpha = .20f)
+    val activeLang = currentLang()
 
     Card(
         modifier = modifier,
@@ -71,17 +78,25 @@ fun RecordCalendar(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = feedbackClick { monthOffset-- }) {
-                    Icon(Icons.Filled.ChevronLeft, "上个月")
+                    Icon(Icons.Filled.ChevronLeft, t("上个月", "上個月", "Previous month", "前月", "Mes anterior", "Mois précédent"))
                 }
-                Text(yearMonth.format(DateTimeFormatter.ofPattern("yyyy年M月")),
+                Text(I18nFormats.yearMonth(yearMonth, activeLang),
                     fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
                 IconButton(onClick = feedbackClick { monthOffset++ }) {
-                    Icon(Icons.Filled.ChevronRight, "下个月")
+                    Icon(Icons.Filled.ChevronRight, t("下个月", "下個月", "Next month", "翌月", "Mes siguiente", "Mois suivant"))
                 }
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth()) {
-                listOf("一", "二", "三", "四", "五", "六", "日").forEach { d ->
+                val weekdays = when (activeLang) {
+                    com.shiji.core.common.i18n.EffectiveLanguage.ZH_CN,
+                    com.shiji.core.common.i18n.EffectiveLanguage.ZH_TW -> listOf("一", "二", "三", "四", "五", "六", "日")
+                    com.shiji.core.common.i18n.EffectiveLanguage.JA -> listOf("月", "火", "水", "木", "金", "土", "日")
+                    com.shiji.core.common.i18n.EffectiveLanguage.EN -> listOf("M", "T", "W", "T", "F", "S", "S")
+                    com.shiji.core.common.i18n.EffectiveLanguage.ES -> listOf("L", "M", "X", "J", "V", "S", "D")
+                    com.shiji.core.common.i18n.EffectiveLanguage.FR -> listOf("L", "M", "M", "J", "V", "S", "D")
+                }
+                weekdays.forEach { d ->
                     Text(d, Modifier.weight(1f), textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -128,7 +143,7 @@ fun RecordCalendar(
                 verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(10.dp).background(recordColor, CircleShape))
                 Spacer(Modifier.width(6.dp))
-                Text("有记录", style = MaterialTheme.typography.labelSmall,
+                Text(t("有记录", "有紀錄", "Logged", "記録あり", "Con registro", "Enregistré"), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

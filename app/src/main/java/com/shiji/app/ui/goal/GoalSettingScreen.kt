@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.shiji.app.ui.i18n.t
 import com.shiji.core.data.entity.UserGoalEntity
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,8 +49,8 @@ fun GoalSettingScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("目标设定", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                title = { Text(t("目标设定", "目標設定", "Daily Goals", "目標設定", "Objetivos", "Objectifs"), fontWeight = FontWeight.SemiBold) },
+                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, t("返回", "返回", "Back", "戻る", "Volver", "Retour")) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
@@ -59,42 +60,53 @@ fun GoalSettingScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("🎯 设定你的目标", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-            Text("体重与体重追踪同步，修改后两边数据保持一致",
+            Text("🎯 ${t("设定你的目标", "設定你的目標", "Set Your Goal", "目標を設定", "Define tu objetivo", "Définir l'objectif")}",
+                style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+            Text(
+                t(
+                    "体重与体重追踪同步，修改后两边数据保持一致",
+                    "體重與體重追蹤同步，修改後兩邊數據保持一致",
+                    "Weight stays synced with your Weight Tracker automatically",
+                    "体重は体重管理画面と自動で同期されます",
+                    "El peso se sincroniza con tu registro de peso",
+                    "Le poids reste synchronisé avec votre suivi de poids"
+                ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             Spacer(Modifier.height(8.dp))
 
             OutlinedTextField(
                 value = height, onValueChange = { height = it.filter { c -> c.isDigit() || c == '.' } },
-                label = { Text("身高 (cm)") },
+                label = { Text(t("身高 (cm)", "身高 (cm)", "Height (cm)", "身長 (cm)", "Altura (cm)", "Taille (cm)")) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
             OutlinedTextField(
                 value = weight, onValueChange = { weight = it.filter { c -> c.isDigit() || c == '.' } },
-                label = { Text("当前体重 (kg)") },
+                label = { Text(t("当前体重 (kg)", "目前體重 (kg)", "Current Weight (kg)", "現在の体重 (kg)", "Peso actual (kg)", "Poids actuel (kg)")) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
             if (savedWeight != null && savedWeight != w) {
-                Text("📌 最新记录体重: ${savedWeight}kg",
+                Text("📌 ${t("最新记录体重", "最新紀錄體重", "Latest weight", "最新の記録", "Último peso", "Dernier poids")}: ${savedWeight}kg",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary)
             }
 
-            Text("目标类型", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(t("目标类型", "目標類型", "Goal Type", "目標タイプ", "Tipo de objetivo", "Type d'objectif"),
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
 
             val presetTypes = listOf(
-                "LOSE_FAST" to "🔥 快速减脂",
-                "LOSE_SLOW" to "🥗 稳步减脂",
-                "MAINTAIN" to "⚖️ 维持体重",
-                "GAIN_SLOW" to "💪 缓慢增肌",
-                "GAIN_FAST" to "🏋️ 快速增肌",
-                "CUSTOM" to "🔧 自定义"
+                "LOSE_FAST" to t("🔥 快速减脂", "🔥 快速減脂", "🔥 Fast Fat Loss", "🔥 急速減量", "🔥 Pérdida rápida", "🔥 Perte rapide"),
+                "LOSE_SLOW" to t("🥗 稳步减脂", "🥗 穩步減脂", "🥗 Steady Fat Loss", "🥗 緩やかな減量", "🥗 Pérdida gradual", "🥗 Perte modérée"),
+                "MAINTAIN" to t("⚖️ 维持体重", "⚖️ 維持體重", "⚖️ Maintain Weight", "⚖️ 体重維持", "⚖️ Mantener peso", "⚖️ Maintien du poids"),
+                "GAIN_SLOW" to t("💪 缓慢增肌", "💪 緩慢增肌", "💪 Lean Gain", "💪 緩やかな増量", "💪 Ganancia limpia", "💪 Prise douce"),
+                "GAIN_FAST" to t("🏋️ 快速增肌", "🏋️ 快速增肌", "🏋️ Muscle Gain", "🏋️ 積極的増量", "🏋️ Volumen", "💪 Prise de masse"),
+                "CUSTOM" to t("🔧 自定义", "🔧 自訂", "🔧 Custom", "🔧 カスタム", "🔧 Personalizado", "🔧 Personnalisé")
             )
 
             presetTypes.forEach { (type, label) ->
@@ -117,9 +129,11 @@ fun GoalSettingScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(if (type == "CUSTOM") "🔧 自定义（手动设置所有指标）"
-                        else "$label · $targetCal kcal",
-                            fontWeight = FontWeight.Medium)
+                        Text(
+                            if (type == "CUSTOM") t("🔧 自定义（手动设置所有指标）", "🔧 自訂（手動設定所有指標）", "🔧 Custom (set macros manually)", "🔧 カスタム（手動入力）", "🔧 Personalizado (ajuste manual)", "🔧 Personnalisé (saisie manuelle)")
+                            else "$label · $targetCal kcal",
+                            fontWeight = FontWeight.Medium
+                        )
                         RadioButton(selected = goalType == type, onClick = feedbackClick {
                             goalType = type
                             showAdvanced = type == "CUSTOM"
@@ -139,7 +153,8 @@ fun GoalSettingScreen(
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically) {
-                            Text("📊 营养目标${if (goalType != "CUSTOM") "（可手动覆盖）" else ""}",
+                            val overrideNote = if (goalType != "CUSTOM") t("（可手动覆盖）", "（可手動覆蓋）", " (editable)", "（上書き可）", " (editable)", " (modifiable)") else ""
+                            Text("📊 ${t("营养目标", "營養目標", "Macro Targets", "栄養目標", "Objetivos", "Objectifs")}$overrideNote",
                                 fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
                             if (goalType != "CUSTOM")
                                 Icon(if (showAdvanced) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null)
@@ -149,12 +164,12 @@ fun GoalSettingScreen(
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedTextField(value = customCals,
                                     onValueChange = { customCals = it.filter { c -> c.isDigit() } },
-                                    label = { Text("热量 kcal") }, modifier = Modifier.weight(1f),
+                                    label = { Text(t("热量 kcal", "熱量 kcal", "Calories kcal", "カロリー kcal", "Calorías kcal", "Calories kcal")) }, modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(10.dp), singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                                 OutlinedTextField(value = customProtein,
                                     onValueChange = { customProtein = it.filter { c -> c.isDigit() } },
-                                    label = { Text("蛋白质 g") }, modifier = Modifier.weight(1f),
+                                    label = { Text(t("蛋白质 g", "蛋白質 g", "Protein g", "たんぱく質 g", "Proteína g", "Protéines g")) }, modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(10.dp), singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                             }
@@ -162,12 +177,12 @@ fun GoalSettingScreen(
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedTextField(value = customCarbs,
                                     onValueChange = { customCarbs = it.filter { c -> c.isDigit() } },
-                                    label = { Text("碳水 g") }, modifier = Modifier.weight(1f),
+                                    label = { Text(t("碳水 g", "碳水 g", "Carbs g", "炭水化物 g", "Carbos g", "Glucides g")) }, modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(10.dp), singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                                 OutlinedTextField(value = customFat,
                                     onValueChange = { customFat = it.filter { c -> c.isDigit() } },
-                                    label = { Text("脂肪 g") }, modifier = Modifier.weight(1f),
+                                    label = { Text(t("脂肪 g", "脂肪 g", "Fat g", "脂質 g", "Grasas g", "Lipides g")) }, modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(10.dp), singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                             }
@@ -178,7 +193,7 @@ fun GoalSettingScreen(
                                     customProtein = autoProtein.toString()
                                     customCarbs = autoCarbs.toString()
                                     customFat = autoFat.toString()
-                                }) { Text("重置为自动计算") }
+                                }) { Text(t("重置为自动计算", "重設為自動計算", "Reset to Auto", "自動計算に戻す", "Restablecer", "Réinitialiser")) }
                             }
                         }
                     }
@@ -200,7 +215,7 @@ fun GoalSettingScreen(
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(26.dp)
-            ) { Text("保存目标", style = MaterialTheme.typography.bodyLarge) }
+            ) { Text(t("保存目标", "儲存目標", "Save Goals", "目標を保存", "Guardar objetivos", "Enregistrer"), style = MaterialTheme.typography.bodyLarge) }
 
             Spacer(Modifier.height(16.dp))
         }

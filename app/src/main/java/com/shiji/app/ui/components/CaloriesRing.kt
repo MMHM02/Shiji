@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.shiji.app.ui.i18n.t
 import com.shiji.app.ui.theme.BrandGreen
 import com.shiji.app.ui.theme.Error
 import com.shiji.app.ui.theme.Warning
@@ -111,7 +112,8 @@ fun CaloriesRing(
                 letterSpacing = (-0.015).em
             )
             androidx.compose.material3.Text(
-                text = if (net || (deduction?.value ?: 0f) > 0f) "摄入 − 运动 · kcal" else "/ ${target.toInt().toLocaleString()} kcal",
+                text = if (net || (deduction?.value ?: 0f) > 0f) t("摄入 − 运动 · kcal", "攝取 − 運動 · kcal", "Intake − Burn · kcal", "摂取 − 消費 · kcal", "Ingesta − Gasto · kcal", "Apport − Effort · kcal")
+                else "/ ${target.toInt().toLocaleString()} kcal",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Medium

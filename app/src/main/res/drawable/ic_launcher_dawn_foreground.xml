@@ -1,15 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
-    android:viewportHeight="108"
-    android:tint="#25475C">
+    android:viewportHeight="108">
+
+    <!-- Soft inner morning glow behind the bowl center (no outer ring) -->
+    <path android:pathData="M54,28 A26,26 0 1,1 53.99,28 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="26">
+                <item android:offset="0" android:color="#38FFFFFF" />
+                <item android:offset="0.65" android:color="#1AFFFFFF" />
+                <item android:offset="1" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft twilight-blue shadow for crisp mark separation -->
+    <group android:translateY="1.1">
+        <path
+            android:fillColor="@android:color/transparent"
+            android:pathData="M67.2,32.8 C63.5,29.9 58.9,28.2 53.9,28.2 C40.6,28.2 29.8,39.8 29.8,54 C29.8,68.2 40.6,79.8 53.9,79.8 C65.5,79.8 75,71.6 77.1,61.1 L38.8,61.1 M53.1,61.1 C59.1,60.5 56.5,54.9 61.5,49.1 C66.1,43.8 72.6,40.3 79.6,40.1 C77.3,50.3 70,57.4 57.3,60.5"
+            android:strokeColor="#381B435E"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4.1" />
+    </group>
+
+    <!-- Sprouting leaf filled with dawn-rose to warm-white gradient -->
+    <path android:pathData="M53.1,61.1 C59.1,60.5 56.5,54.9 61.5,49.1 C66.1,43.8 72.6,40.3 79.6,40.1 C77.3,50.3 70,57.4 57.3,60.5 L53.1,61.1 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="61"
+                android:endX="80"
+                android:endY="40">
+                <item android:offset="0" android:color="#E6E77E9D" />
+                <item android:offset="0.52" android:color="#EBFFAEC2" />
+                <item android:offset="1" android:color="#FAFFF8FA" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ShiJi bowl and leaf mark -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="3.4"
+        android:pathData="M67.2,32.8 C63.5,29.9 58.9,28.2 53.9,28.2 C40.6,28.2 29.8,39.8 29.8,54 C29.8,68.2 40.6,79.8 53.9,79.8 C65.5,79.8 75,71.6 77.1,61.1 L38.8,61.1 M53.1,61.1 C59.1,60.5 56.5,54.9 61.5,49.1 C66.1,43.8 72.6,40.3 79.6,40.1 C77.3,50.3 70,57.4 57.3,60.5"
+        android:strokeColor="#FFFDF8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M67.2,32.8 C63.5,29.9 58.9,28.2 53.9,28.2 C40.6,28.2 29.8,39.8 29.8,54 C29.8,68.2 40.6,79.8 53.9,79.8 C65.5,79.8 75,71.6 77.1,61.1 L38.8,61.1 M53.1,61.1 C59.1,60.5 56.5,54.9 61.5,49.1 C66.1,43.8 72.6,40.3 79.6,40.1 C77.3,50.3 70,57.4 57.3,60.5" />
+        android:strokeWidth="3.6" />
 </vector>

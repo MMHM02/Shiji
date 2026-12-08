@@ -8,6 +8,9 @@ import com.shiji.core.ai.api.ChatMessage
 import com.shiji.core.ai.api.ChatRole
 import com.shiji.core.ai.api.Prompts
 import com.shiji.core.ai.manager.AiServiceManager
+import com.shiji.core.common.i18n.AppLocale
+import com.shiji.core.common.i18n.EffectiveLanguage
+import com.shiji.core.common.i18n.tr
 import com.shiji.core.common.result.Result
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -58,12 +61,45 @@ class AiChatViewModel @Inject constructor(
         }
     }
 
-    val suggestedQueries = listOf(
-        "分析我今天的饮食",
-        "本周饮食有什么可以改进的？",
-        "推荐一份高蛋白晚餐",
-        "减脂期能吃米饭吗？"
-    )
+    val suggestedQueries: List<String>
+        get() = when (AppLocale.effective) {
+            EffectiveLanguage.ZH_CN -> listOf(
+                "分析我今天的饮食",
+                "本周饮食有什么可以改进的？",
+                "推荐一份高蛋白晚餐",
+                "减脂期能吃米饭吗？"
+            )
+            EffectiveLanguage.ZH_TW -> listOf(
+                "分析我今天的飲食",
+                "本週飲食有什麼可以改進的？",
+                "推薦一份高蛋白晚餐",
+                "減脂期能吃白飯嗎？"
+            )
+            EffectiveLanguage.EN -> listOf(
+                "Analyze what I ate today",
+                "What can I improve this week?",
+                "Suggest a high-protein dinner",
+                "Can I eat rice while losing fat?"
+            )
+            EffectiveLanguage.JA -> listOf(
+                "今日の食事を分析して",
+                "今週の食生活で改善点は？",
+                "高たんぱくな夕食を提案して",
+                "減量中でもご飯を食べていい？"
+            )
+            EffectiveLanguage.ES -> listOf(
+                "Analiza lo que comí hoy",
+                "¿Qué puedo mejorar esta semana?",
+                "Sugiere una cena alta en proteínas",
+                "¿Puedo comer arroz definiendo?"
+            )
+            EffectiveLanguage.FR -> listOf(
+                "Analyse mes repas d'aujourd'hui",
+                "Que puis-je améliorer cette semaine ?",
+                "Propose un dîner riche en protéines",
+                "Puis-je manger du riz en sèche ?"
+            )
+        }
 
     fun sendMessage(text: String, userName: String = _uiState.value.userName) {
         val trimmed = text.trim()
@@ -136,7 +172,11 @@ class AiChatViewModel @Inject constructor(
             val last = msgs.lastOrNull()
             if (last != null && last.isStreaming) {
                 msgs[msgs.lastIndex] = if (last.content.isBlank()) {
-                    last.copy(content = "（回复为空，请重试）", isStreaming = false, isError = true)
+                    last.copy(
+                        content = tr("（回复为空，请重试）", "（回覆為空，請重試）", "(Empty response — please retry)", "（応答が空でした。再試行してください）", "(Respuesta vacía; reintenta)", "(Réponse vide, réessayez)"),
+                        isStreaming = false,
+                        isError = true
+                    )
                 } else {
                     last.copy(isStreaming = false)
                 }
@@ -149,7 +189,7 @@ class AiChatViewModel @Inject constructor(
         val msg = when (e) {
             is AiException -> e.message
             else -> AiException.Unknown(cause = e).message
-        } ?: "AI 调用失败，请重试"
+        } ?: tr("AI 调用失败，请重试", "AI 呼叫失敗，請重試", "AI request failed — please retry", "AI リクエストに失敗しました", "Error de IA; reintenta", "Échec de l'IA, réessayez")
         _uiState.update { state ->
             val msgs = state.messages.toMutableList()
             val last = msgs.lastOrNull()

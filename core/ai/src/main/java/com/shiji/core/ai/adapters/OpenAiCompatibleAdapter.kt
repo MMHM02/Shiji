@@ -2,6 +2,7 @@ package com.shiji.core.ai.adapters
 
 import com.shiji.core.ai.api.*
 import com.shiji.core.ai.parser.ResponseParser
+import com.shiji.core.common.i18n.tr
 import com.shiji.core.common.result.Result as ShiJiResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -54,7 +55,14 @@ class OpenAiCompatibleAdapter(
         imageBytes: ByteArray, mimeType: String, prompt: String?
     ): ShiJiResult<FoodAnalysisResult> {
         if (!isVisionCapable) {
-            return ShiJiResult.Error(AiException.FeatureNotSupported("当前模型不支持拍照识别，请在 AI 配置中选择视觉模型"))
+            return ShiJiResult.Error(AiException.FeatureNotSupported(tr(
+                "当前模型不支持拍照识别，请在 AI 配置中选择视觉模型",
+                "目前模型不支援拍照辨識，請在 AI 設定中選擇視覺模型",
+                "Current model doesn't support vision — pick a vision model in AI Settings",
+                "現在のモデルは画像認識に対応していません。AI設定から選択してください",
+                "El modelo actual no admite visión; elige uno visual en Ajustes IA",
+                "Ce modèle ne gère pas la vision ; choisissez un modèle vision dans Paramètres IA"
+            )))
         }
         val b64 = Base64.getEncoder().encodeToString(imageBytes)
         val dataUrl = "data:$mimeType;base64,$b64"
@@ -109,16 +117,18 @@ class OpenAiCompatibleAdapter(
                 Thread {
                     try {
                         val source = response.body?.source()
-                            ?: throw AiException.Unknown("响应为空")
+                            ?: throw AiException.Unknown(tr("响应为空", "回應為空", "Empty response", "空の応答", "Respuesta vacía", "Réponse vide"))
                         while (!source.exhausted()) {
                             val line = source.readUtf8Line() ?: continue
                             if (!line.startsWith("data:")) continue
                             val payload = line.removePrefix("data:").trim()
                             if (payload == "[DONE]") break
                             val delta = runCatching {
-                                Json.parseToJsonElement(payload).jsonObject["choices"]
-                                    ?.jsonArray?.firstOrNull()?.jsonObject
-                                    ?.get("delta")?.jsonObject?.get("content")?.jsonPrimitive?.contentOrNull
+                                extractContentText(
+                                    Json.parseToJsonElement(payload).jsonObject["choices"]
+                                        ?.jsonArray?.firstOrNull()?.jsonObject
+                                        ?.get("delta")?.jsonObject?.get("content")
+                                )
                             }.getOrNull()
                             // NOTE: contentOrNull maps JSON null → null. Reasoning models
                             // (e.g. deepseek-v4) stream {"content": null} during the
@@ -154,10 +164,11 @@ class OpenAiCompatibleAdapter(
             val json = runCatching { Json.parseToJsonElement(responseBody).jsonObject }
                 .getOrElse { return@withContext ShiJiResult.Error(AiException.ParseError(cause = it)) }
 
-            val content = json["choices"]?.jsonArray?.firstOrNull()
-                ?.jsonObject?.get("message")?.jsonObject?.get("content")
-                ?.jsonPrimitive?.content
-                ?: return@withContext ShiJiResult.Error(AiException.ParseError("AI 返回内容为空"))
+            val content = extractContentText(
+                json["choices"]?.jsonArray?.firstOrNull()
+                    ?.jsonObject?.get("message")?.jsonObject?.get("content")
+            )
+                ?: return@withContext ShiJiResult.Error(AiException.ParseError(tr("AI 返回内容为空", "AI 回傳內容為空", "AI returned empty content", "AI の応答が空です", "La IA devolvió contenido vacío", "Réponse vide de l'IA")))
 
             val usage = json["usage"]?.jsonObject
             ShiJiResult.success(
@@ -183,13 +194,16 @@ class OpenAiCompatibleAdapter(
             messages.forEach { msg ->
                 add(buildJsonObject {
                     put("role", msg.role.name.lowercase())
-                    if (msg.imageBase64 != null) {
+                    val images = msg.allImages
+                    if (images.isNotEmpty()) {
                         put("content", buildJsonArray {
                             add(buildJsonObject { put("type", "text"); put("text", msg.content) })
-                            add(buildJsonObject {
-                                put("type", "image_url")
-                                put("image_url", buildJsonObject { put("url", msg.imageBase64) })
-                            })
+                            images.forEach { dataUrl ->
+                                add(buildJsonObject {
+                                    put("type", "image_url")
+                                    put("image_url", buildJsonObject { put("url", dataUrl) })
+                                })
+                            }
                         })
                     } else {
                         put("content", msg.content)
@@ -202,7 +216,7 @@ class OpenAiCompatibleAdapter(
             put("messages", msgArray)
             // Omit temperature — reasoning models (Kimi k2, DeepSeek v4) reject
             // non-1 values; every provider defaults to a sensible value anyway.
-            put("max_tokens", 2048)
+            put("max_tokens", 4095)
             if (stream) put("stream", true)
         }.toString()
     }
@@ -235,5 +249,18 @@ class OpenAiCompatibleAdapter(
         is SocketTimeoutException -> AiException.Timeout(cause = t)
         is IOException -> AiException.Network(cause = t)
         else -> AiException.Unknown(cause = t)
+    }
+
+    private fun extractContentText(element: JsonElement?): String? = when (element) {
+        is JsonPrimitive -> element.contentOrNull
+        is JsonArray -> element.mapNotNull { part ->
+            when (part) {
+                is JsonPrimitive -> part.contentOrNull
+                is JsonObject -> part["text"]?.jsonPrimitive?.contentOrNull
+                    ?: part["content"]?.jsonPrimitive?.contentOrNull
+                else -> null
+            }
+        }.joinToString("").takeIf { it.isNotEmpty() }
+        else -> null
     }
 }

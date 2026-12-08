@@ -53,8 +53,12 @@ interface AiService {
 data class ChatMessage(
     val role: ChatRole,
     val content: String,
-    val imageBase64: String? = null
-)
+    val imageBase64: String? = null,
+    val extraImageBase64s: List<String> = emptyList()
+) {
+    val allImages: List<String>
+        get() = listOfNotNull(imageBase64) + extraImageBase64s
+}
 
 enum class ChatRole { SYSTEM, USER, ASSISTANT }
 

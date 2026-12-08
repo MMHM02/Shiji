@@ -1,6 +1,7 @@
 package com.shiji.app.ui.theme
 
 import android.app.Activity
+import android.graphics.drawable.ColorDrawable
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalRippleConfiguration
@@ -23,6 +24,9 @@ import androidx.compose.ui.graphics.luminance
 import java.util.Locale
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.shiji.app.ui.i18n.ComposeLocaleState
+import com.shiji.app.ui.i18n.LocalAppLanguage
+import com.shiji.core.common.i18n.tr
 
 private val LightColorScheme = lightColorScheme(
     primary = BrandGreen,
@@ -131,6 +135,15 @@ internal class ThemeAccent private constructor(
         }
     }
 
+    fun localizedLabel(): String = when (name) {
+        "Green" -> tr("食记绿", "食記綠", "Forest Green", "フォレストグリーン", "Verde bosque", "Vert forêt")
+        "Lemon" -> tr("柠檬黄", "檸檬黃", "Lemon Gold", "レモンゴールド", "Amarillo limón", "Jaune citron")
+        "Ocean" -> tr("海盐蓝", "海鹽藍", "Ocean Blue", "オーシャンブルー", "Azul océano", "Bleu océan")
+        "Berry" -> tr("莓果紫", "莓果紫", "Berry Plum", "ベリープラム", "Morado baya", "Prune baie")
+        "TransFlag" -> tr("晨曦", "晨曦", "Dawn Sky", "ドーン", "Alba", "Aurore")
+        else -> tr("自定义", "自訂", "Custom", "カスタム", "Personalizado", "Personnalisé")
+    }
+
     fun applyTo(scheme: ColorScheme, darkMode: Boolean): ColorScheme {
         val primary = if (darkMode) dark else light
         val applied = scheme.copy(
@@ -181,8 +194,13 @@ internal fun ShiJiTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.background.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            val backgroundArgb = colorScheme.background.toArgb()
+            window.setBackgroundDrawable(ColorDrawable(backgroundArgb))
+            window.statusBarColor = backgroundArgb
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightNavigationBars = !darkTheme
+            }
         }
     }
 
@@ -192,6 +210,7 @@ internal fun ShiJiTheme(
         shapes = ShiJiShapes
     ) {
         CompositionLocalProvider(
+            LocalAppLanguage provides ComposeLocaleState.effective,
             LocalNavigationColor provides navigationColor,
             LocalThemeAccent provides accent,
             LocalIndication provides ripple(),

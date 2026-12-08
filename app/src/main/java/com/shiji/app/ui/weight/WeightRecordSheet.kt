@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.shiji.app.ui.components.feedbackClick
+import com.shiji.app.ui.i18n.t
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -38,14 +39,16 @@ internal fun WeightRecordSheet(onClose: () -> Unit, onSave: (Double) -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("记录体重", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.align(Alignment.Start))
+            Text(t("记录体重", "記錄體重", "Log Weight", "体重を記録", "Registrar peso", "Noter le poids"),
+                style = MaterialTheme.typography.headlineSmall, modifier = Modifier.align(Alignment.Start))
             Text("${tenths / 10}.${tenths % 10} kg", style = MaterialTheme.typography.displaySmall, color = colors.primary)
+            val weightSemanticsLabel = t("体重（kg）", "體重（kg）", "Weight (kg)", "体重 (kg)", "Peso (kg)", "Poids (kg)")
             BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                 val tickWidth = 10.dp
                 LazyRow(state = ruler, flingBehavior = rememberSnapFlingBehavior(ruler),
                     contentPadding = PaddingValues(horizontal = ((maxWidth - tickWidth) / 2).coerceAtLeast(0.dp)),
                     modifier = Modifier.fillMaxWidth().semantics {
-                        contentDescription = "体重（kg）"
+                        contentDescription = weightSemanticsLabel
                         progressBarRangeInfo = ProgressBarRangeInfo(tenths / 10f, 20f..350f, 3299)
                         setProgress { value ->
                             scope.launch { ruler.scrollToItem((value * 10).roundToInt().coerceIn(MinTenths, MaxTenths) - MinTenths) }
@@ -64,8 +67,10 @@ internal fun WeightRecordSheet(onClose: () -> Unit, onSave: (Double) -> Unit) {
                 Spacer(Modifier.width(3.dp).height(45.dp).background(colors.primary, RoundedCornerShape(2.dp)))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
-                TextButton(onClick = feedbackClick(onClose)) { Text("取消") }
-                Button(onClick = feedbackClick { onSave(tenths / 10.0) }, enabled = !ruler.isScrollInProgress) { Text("保存") }
+                TextButton(onClick = feedbackClick(onClose)) { Text(t("取消", "取消", "Cancel", "キャンセル", "Cancelar", "Annuler")) }
+                Button(onClick = feedbackClick { onSave(tenths / 10.0) }, enabled = !ruler.isScrollInProgress) {
+                    Text(t("保存", "儲存", "Save", "保存", "Guardar", "Enregistrer"))
+                }
             }
         }
     }

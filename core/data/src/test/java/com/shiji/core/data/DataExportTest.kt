@@ -108,4 +108,38 @@ class DataExportTest {
         assertEquals(480.0, gramBased.nutritionForPortion(200.0).calories, 0.0)
         assertEquals(240.0, gramBased.nutritionForPortion(100.0).calories, 0.0)
     }
+
+    @Test
+    fun `version 3 full migration backup survives source file deletion`() {
+        val full = FitnessExportData(
+            version = FULL_MIGRATION_BACKUP_VERSION,
+            exportDate = "2026-12-06T23:50:00",
+            userProfile = UserProfileData(170.0, 60.0, "MAINTAIN", 2000.0, 80.0, 220.0, 60.0, 58.0),
+            foodRecords = listOf(
+                FoodRecordExportItem(
+                    mealType = "DINNER", recordDate = "2026-12-06", recordTime = "19:00",
+                    foodName = "鸡胸肉沙拉", portion = 1.0, portionUnit = "份",
+                    calories = 420.0, proteinGrams = 38.0, carbsGrams = 20.0, fatGrams = 15.0,
+                    source = "MANUAL", note = null, reportOwner = "shawn"
+                )
+            ),
+            appState = AppMigrationData(
+                isDarkTheme = true,
+                userName = "Shawn",
+                userAvatar = "🥗",
+                exerciseGoalKcal = 400,
+                waterGoalMl = 2200,
+                preferenceStrings = mapOf("home_layout_v2_guest" to "overview,habits"),
+                appearancePrefs = mapOf("theme:shawn" to "TransFlag"),
+                encryptedHealthJournalBase64 = "U0hKSA=="
+            )
+        )
+        val file = manager.exportToDirectory(folder.root, full)
+        val decoded = manager.readBackupFile(file)
+        assertEquals(full, decoded)
+        assertTrue(file.delete())
+        assertEquals("shawn", decoded.foodRecords.single().reportOwner)
+        assertEquals(400, decoded.appState?.exerciseGoalKcal)
+        assertEquals("U0hKSA==", decoded.appState?.encryptedHealthJournalBase64)
+    }
 }

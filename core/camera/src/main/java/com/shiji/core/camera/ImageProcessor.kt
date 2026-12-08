@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
+import com.shiji.core.common.i18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -39,7 +40,7 @@ class ImageProcessor {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-                throw IOException("无法读取图片")
+                throw IOException(tr("无法读取图片", "無法讀取圖片", "Unable to read image", "画像を読み込めません", "No se pudo leer la imagen", "Impossible de lire l'image"))
             }
 
             // 2. Decode with sampling, then scale precisely if still too large.
@@ -47,7 +48,7 @@ class ImageProcessor {
             val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
             var bitmap = resolver.openInputStream(uri)?.use {
                 BitmapFactory.decodeStream(it, null, decodeOpts)
-            } ?: throw IOException("图片解码失败")
+            } ?: throw IOException(tr("图片解码失败", "圖片解碼失敗", "Failed to decode image", "画像のデコードに失敗しました", "Error al decodificar la imagen", "Échec du décodage de l'image"))
 
             // 3. Apply EXIF rotation so the AI sees the photo upright.
             bitmap = applyExifRotation(context, uri, bitmap)

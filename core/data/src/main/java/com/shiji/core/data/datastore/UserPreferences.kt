@@ -8,8 +8,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
@@ -32,6 +33,7 @@ class UserPreferences(private val context: Context) {
         const val DEFAULT_EXERCISE_GOAL = 300
         val KEY_EXERCISE_GOAL = intPreferencesKey("exercise_goal_kcal")
         val KEY_WATER_GOAL = intPreferencesKey("water_goal")
+        val KEY_APP_LANGUAGE = stringPreferencesKey("app_language")
     }
 
     val isDarkTheme: Flow<Boolean> = context.dataStore.data.map { it[KEY_THEME_DARK] ?: false }
@@ -45,6 +47,11 @@ class UserPreferences(private val context: Context) {
     val goalType: Flow<String> = context.dataStore.data.map { it[KEY_GOAL_TYPE] ?: "MAINTAIN" }
     val userName: Flow<String> = context.dataStore.data.map { it[KEY_USER_NAME] ?: "Shawn" }
     val userAvatar: Flow<String> = context.dataStore.data.map { it[KEY_USER_AVATAR] ?: "👤" }
+    val appLanguage: Flow<String?> = context.dataStore.data.map { it[KEY_APP_LANGUAGE] }
+
+    suspend fun setAppLanguage(tag: String) {
+        context.dataStore.edit { it[KEY_APP_LANGUAGE] = tag }
+    }
 
     fun homeLayout(owner: String?, desktop: String = "home"): Flow<String?> =
         context.dataStore.data.map { prefs ->
@@ -165,5 +172,90 @@ class UserPreferences(private val context: Context) {
 
     suspend fun setWaterGoal(ml: Int) {
         context.dataStore.edit { it[KEY_WATER_GOAL] = ml }
+    }
+
+    data class MigrationPrefsSnapshot(
+        val isDarkTheme: Boolean? = null,
+        val userName: String? = null,
+        val userAvatar: String? = null,
+        val exerciseGoalKcal: Int? = null,
+        val waterGoalMl: Int? = null,
+        val dailyCaloriesTarget: Int? = null,
+        val goalType: String? = null,
+        val chatProviderId: String? = null,
+        val chatModel: String? = null,
+        val visionProviderId: String? = null,
+        val visionModel: String? = null,
+        val stringEntries: Map<String, String> = emptyMap()
+    )
+
+    suspend fun exportMigrationSnapshot(): MigrationPrefsSnapshot {
+        val prefs = context.dataStore.data.first()
+        val extraStrings = prefs.asMap().entries.mapNotNull { (key, value) ->
+            val name = key.name
+            val isLayoutOrHabit = name.startsWith("home_layout_") ||
+                name.startsWith("health_layout_") ||
+                name.startsWith("habit_plans_") ||
+                name == KEY_APP_LANGUAGE.name
+            if (isLayoutOrHabit && value is String) name to value else null
+        }.toMap()
+        return MigrationPrefsSnapshot(
+            isDarkTheme = prefs[KEY_THEME_DARK],
+            userName = prefs[KEY_USER_NAME],
+            userAvatar = prefs[KEY_USER_AVATAR],
+            exerciseGoalKcal = prefs[KEY_EXERCISE_GOAL],
+            waterGoalMl = prefs[KEY_WATER_GOAL],
+            dailyCaloriesTarget = prefs[KEY_DAILY_CALORIES_TARGET],
+            goalType = prefs[KEY_GOAL_TYPE],
+            chatProviderId = prefs[KEY_CHAT_PROVIDER_ID],
+            chatModel = prefs[KEY_CHAT_MODEL],
+            visionProviderId = prefs[KEY_VISION_PROVIDER_ID],
+            visionModel = prefs[KEY_VISION_MODEL],
+            stringEntries = extraStrings
+        )
+    }
+
+    suspend fun restoreMigrationSnapshot(
+        snapshot: MigrationPrefsSnapshot,
+        restoredAvatarPath: String? = null,
+        markOnboardingDone: Boolean = true,
+        activeOwner: String? = null
+    ) {
+        context.dataStore.edit { prefs ->
+            snapshot.isDarkTheme?.let { prefs[KEY_THEME_DARK] = it }
+            snapshot.userName?.takeIf { it.isNotBlank() }?.let { prefs[KEY_USER_NAME] = it }
+            val avatarToStore = restoredAvatarPath ?: snapshot.userAvatar?.takeUnless { it.startsWith("/") || it.startsWith("file://") }
+            if (!avatarToStore.isNullOrBlank()) prefs[KEY_USER_AVATAR] = avatarToStore
+            snapshot.exerciseGoalKcal?.takeIf { it > 0 }?.let { prefs[KEY_EXERCISE_GOAL] = it }
+            snapshot.waterGoalMl?.takeIf { it > 0 }?.let { prefs[KEY_WATER_GOAL] = it }
+            snapshot.dailyCaloriesTarget?.takeIf { it > 0 }?.let { prefs[KEY_DAILY_CALORIES_TARGET] = it }
+            snapshot.goalType?.takeIf { it.isNotBlank() }?.let { prefs[KEY_GOAL_TYPE] = it }
+            if (markOnboardingDone) prefs[KEY_ONBOARDING_DONE] = true
+            snapshot.stringEntries.forEach { (keyName, value) ->
+                if (keyName.startsWith("home_layout_") ||
+                    keyName.startsWith("health_layout_") ||
+                    keyName.startsWith("habit_plans_") ||
+                    keyName == KEY_APP_LANGUAGE.name
+                ) {
+                    prefs[stringPreferencesKey(keyName)] = value
+                }
+            }
+            // Ensure habits & layouts remain visible for the active session even across guest/account transitions.
+            val activeHabitKey = habitKey(activeOwner)
+            if (prefs[activeHabitKey].isNullOrBlank()) {
+                val fallbackHabits = snapshot.stringEntries.entries
+                    .firstOrNull { it.key.startsWith("habit_plans_") && it.value.isNotBlank() }?.value
+                if (fallbackHabits != null) prefs[activeHabitKey] = fallbackHabits
+            }
+            for (desktop in listOf("home", "health")) {
+                val activeLayoutKey = homeLayoutKey(activeOwner, desktop)
+                val prefix = "${desktop}_layout_"
+                if (prefs[activeLayoutKey].isNullOrBlank()) {
+                    val fallbackLayout = snapshot.stringEntries.entries
+                        .firstOrNull { it.key.startsWith(prefix) && it.value.isNotBlank() }?.value
+                    if (fallbackLayout != null) prefs[activeLayoutKey] = fallbackLayout
+                }
+            }
+        }
     }
 }

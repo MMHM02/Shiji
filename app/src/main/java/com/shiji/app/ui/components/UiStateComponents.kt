@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shiji.app.ui.i18n.t
 
 @Composable
 fun EmptyState(
@@ -64,7 +65,10 @@ fun SkeletonRow(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun LoadingState(message: String = "加载中...", modifier: Modifier = Modifier) {
+fun LoadingState(
+    message: String = t("加载中...", "載入中...", "Loading...", "読み込み中...", "Cargando...", "Chargement..."),
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier.fillMaxWidth().padding(48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -94,7 +98,8 @@ fun LoadingState(message: String = "加载中...", modifier: Modifier = Modifier
 
 @Composable
 fun ErrorState(
-    title: String = "出错了", message: String = "",
+    title: String = t("出错了", "出錯了", "Something went wrong", "エラーが発生しました", "Algo salió mal", "Une erreur est survenue"),
+    message: String = "",
     onRetry: (() -> Unit)? = null, modifier: Modifier = Modifier
 ) {
     Column(
@@ -111,7 +116,9 @@ fun ErrorState(
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         if (onRetry != null) {
-            OutlinedButton(onClick = feedbackClick(onRetry)) { Text("重试") }
+            OutlinedButton(onClick = feedbackClick(onRetry)) {
+                Text(t("重试", "重試", "Retry", "再試行", "Reintentar", "Réessayer"))
+            }
         }
     }
 }

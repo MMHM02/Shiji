@@ -42,10 +42,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shiji.app.ui.components.feedbackClick
+import com.shiji.app.ui.i18n.t
 import com.shiji.app.ui.theme.LocalNavigationColor
 import com.shiji.app.ui.components.pressScale
 import kotlin.math.abs
@@ -159,12 +161,27 @@ internal fun GlassTabBar(
                 ) {
                     Icon(if (selected) tab.selectedIcon else tab.unselectedIcon, contentDescription = null,
                         modifier = Modifier.size(22.dp), tint = ink)
-                    Text(tab.label, style = labelStyle,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium, color = ink, maxLines = 1)
+                    Text(
+                        text = tab.localizedLabel(),
+                        style = labelStyle,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun BottomNavTab.localizedLabel(): String = when (route) {
+    "home" -> t("首页", "首頁", "Home", "ホーム", "Inicio", "Accueil")
+    "data" -> t("数据", "數據", "Data", "データ", "Datos", "Données")
+    "health_journal" -> t("健康", "健康", "Health", "健康", "Salud", "Santé")
+    "profile" -> t("我的", "我的", "Profile", "マイページ", "Perfil", "Profil")
+    else -> label
 }
 
 private fun tabInk(accent: Color, ink: Color, background: Color): Color {

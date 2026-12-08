@@ -16,9 +16,9 @@ class BackupRepository(private val database: ShiJiDatabase) {
     private val goals = database.userGoalDao()
     private val library = database.cachedFoodDao()
 
-    suspend fun snapshot(): FitnessExportData = database.withTransaction {
+    suspend fun snapshot(appState: AppMigrationData? = null): FitnessExportData = database.withTransaction {
         FitnessExportData(
-            version = CURRENT_BACKUP_VERSION,
+            version = if (appState != null) FULL_MIGRATION_BACKUP_VERSION else CURRENT_BACKUP_VERSION,
             exportDate = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
             userProfile = goals.getGoal().first()?.let {
                 UserProfileData(
@@ -30,7 +30,7 @@ class BackupRepository(private val database: ShiJiDatabase) {
                 FoodRecordExportItem(
                     it.mealType, it.recordDate, it.recordTime, it.foodName, it.portion, it.portionUnit,
                     it.calories, it.proteinGrams, it.carbsGrams, it.fatGrams, it.source, it.note,
-                    it.fiberGrams, it.aiModel
+                    it.fiberGrams, it.aiModel, it.reportOwner
                 )
             },
             healthMetrics = metrics.getAllForBackup().map {
@@ -44,11 +44,12 @@ class BackupRepository(private val database: ShiJiDatabase) {
             },
             aiProviders = database.aiProviderDao().getAll().first().map {
                 AiProviderExportItem(it.id, it.displayName, it.baseUrl, it.isEnabled, it.defaultVisionModel, it.defaultChatModel)
-            }
+            },
+            appState = appState
         )
     }
 
-    suspend fun restore(data: FitnessExportData) = database.withTransaction {
+    suspend fun restore(data: FitnessExportData, fallbackOwner: String? = null) = database.withTransaction {
         foods.deleteAll()
         metrics.deleteAll()
         library.deleteAll()
@@ -61,7 +62,8 @@ class BackupRepository(private val database: ShiJiDatabase) {
                     foodName = item.foodName, portion = item.portion, portionUnit = item.portionUnit,
                     calories = item.calories, proteinGrams = item.proteinGrams, carbsGrams = item.carbsGrams,
                     fatGrams = item.fatGrams, source = item.source, note = item.note,
-                    fiberGrams = item.fiberGrams, aiModel = item.aiModel
+                    fiberGrams = item.fiberGrams, aiModel = item.aiModel,
+                    reportOwner = item.reportOwner ?: fallbackOwner
                 )
             )
         }

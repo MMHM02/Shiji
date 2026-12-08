@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">数据流与隐私边界</title>
+  <desc id="desc">所有饮食、体重、饮水、运动、习惯与加密 API Key 均存储在手机本地；仅当用户主动触发在线 AI 时，才直连用户配置的 API 服务。</desc>
+  <rect width="1200" height="320" rx="20" fill="#F6F7F1"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#42785B"/>
+    </marker>
+  </defs>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, -apple-system, sans-serif">
+    <text x="40" y="48" font-size="22" font-weight="700" fill="#214A37">数据流与隐私边界</text>
+    <text x="1160" y="46" text-anchor="end" font-size="14" fill="#647567">本地优先 · API Key 永不离开本机</text>
+
+    <!-- Local Device Box -->
+    <rect x="40" y="72" width="660" height="212" rx="18" fill="#FFFFFF" stroke="#B7CEBE" stroke-width="2"/>
+    <rect x="60" y="90" width="136" height="26" rx="13" fill="#E3F1E8"/>
+    <text x="128" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#214A37">100% 保留在本机</text>
+
+    <rect x="60" y="130" width="194" height="132" rx="14" fill="#F7FAF6" stroke="#DDE7DC"/>
+    <text x="76" y="158" font-size="15" font-weight="700" fill="#214A37">Room 本地数据库</text>
+    <text x="76" y="184" font-size="12" fill="#5D7466">· 每日餐食与营养明细</text>
+    <text x="76" y="206" font-size="12" fill="#5D7466">· 个人食物库与份量</text>
+    <text x="76" y="228" font-size="12" fill="#5D7466">· 体重、饮水、运动记录</text>
+    <text x="76" y="250" font-size="12" fill="#5D7466">· 习惯打卡与历史趋势</text>
+
+    <rect x="272" y="130" width="194" height="132" rx="14" fill="#F7FAF6" stroke="#DDE7DC"/>
+    <text x="288" y="158" font-size="15" font-weight="700" fill="#214A37">Android Keystore</text>
+    <text x="288" y="184" font-size="12" fill="#5D7466">· 硬件级加密存储 Key</text>
+    <text x="288" y="206" font-size="12" fill="#5D7466">· 不写入 .fitness 备份</text>
+    <text x="288" y="228" font-size="12" fill="#5D7466">· 不上传任何中转服务</text>
+    <text x="288" y="250" font-size="12" fill="#5D7466">· 日志中严格屏蔽</text>
+
+    <rect x="484" y="130" width="196" height="132" rx="14" fill="#F7FAF6" stroke="#DDE7DC"/>
+    <text x="500" y="158" font-size="15" font-weight="700" fill="#214A37">一键导出与迁移</text>
+    <text x="500" y="184" font-size="12" fill="#5D7466">· 标准 .fitness 备份文件</text>
+    <text x="500" y="206" font-size="12" fill="#5D7466">· 跨设备无损恢复记录</text>
+    <text x="500" y="228" font-size="12" fill="#5D7466">· 语言与偏好同步保留</text>
+    <text x="500" y="250" font-size="12" fill="#5D7466">· 无需云端绑定</text>
+
+    <!-- Arrow to BYOK AI -->
+    <path d="M700 178 H774" stroke="#42785B" stroke-width="2.5" stroke-dasharray="6 4" fill="none" marker-end="url(#arr)"/>
+    <text x="737" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#42785B">按需直连</text>
+
+    <!-- BYOK Cloud Box -->
+    <rect x="784" y="72" width="376" height="212" rx="18" fill="#FFFFFF" stroke="#D7DFD1" stroke-width="1.5"/>
+    <rect x="804" y="90" width="166" height="26" rx="13" fill="#FBEFE6"/>
+    <text x="887" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#B55B24">用户自配 AI 服务商</text>
+    <text x="804" y="148" font-size="15" font-weight="700" fill="#214A37">仅在主动点击 AI 功能时发送</text>
+    <text x="804" y="176" font-size="13" fill="#5D7466">· 拍照识食：发送压缩后的食物图片</text>
+    <text x="804" y="202" font-size="13" fill="#5D7466">· 文字记餐：发送当前输入的餐食描述</text>
+    <text x="804" y="228" font-size="13" fill="#5D7466">· AI 顾问：发送提问与近期饮食摘要</text>
+    <text x="804" y="260" font-size="12" fill="#8C6239">不使用 AI 时完全可离线记录与统计</text>
+  </g>
+</svg>

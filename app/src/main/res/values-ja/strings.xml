@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">食記</string>
+    <string name="nav_home">ホーム</string>
+    <string name="nav_data">データ</string>
+    <string name="nav_profile">マイページ</string>
+    <string name="diet_log">食事記録</string>
+    <string name="camera_capture">写真で記録</string>
+    <string name="voice_record">音声入力</string>
+    <string name="manual_entry">手動で追加</string>
+    <string name="food_name">食品名</string>
+    <string name="calories">カロリー</string>
+    <string name="portion">分量</string>
+    <string name="health_tracking">ヘルスケア</string>
+    <string name="weight">体重</string>
+    <string name="exercise">運動</string>
+    <string name="water">水分</string>
+    <string name="ai_config">AI 設定</string>
+    <string name="api_key">API Key</string>
+    <string name="model_selection">モデル選択</string>
+    <string name="vision_model">画像認識モデル</string>
+    <string name="text_model">テキストモデル</string>
+    <string name="confirm">確定</string>
+    <string name="cancel">キャンセル</string>
+    <string name="save">保存</string>
+    <string name="delete">削除</string>
+    <string name="edit">編集</string>
+    <string name="retry">再試行</string>
+    <string name="loading">読み込み中…</string>
+    <string name="widget_description">食記 — 今日のカロリーリングで食事の進捗をすぐ確認</string>
+</resources>

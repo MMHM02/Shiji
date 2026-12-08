@@ -37,6 +37,7 @@ import coil3.compose.AsyncImage
 import com.shiji.app.ui.components.LoadingState
 import com.shiji.app.ui.foodconfirm.EditableFoodItem
 import com.shiji.app.ui.foodconfirm.FoodConfirmContent
+import com.shiji.app.ui.i18n.t
 import java.io.File
 import java.time.LocalDate
 
@@ -129,11 +130,11 @@ fun CameraScreen(
                         is CameraViewModel.AnalysisState.Idle -> {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    LoadingState(message = "AI 正在识别食物...")
+                                    LoadingState(message = t("AI 正在识别食物...", "AI 正在辨識食物...", "Analyzing your meal...", "AI が食事を解析中...", "Analizando comida...", "Analyse en cours..."))
                                     Spacer(Modifier.height(8.dp))
                                     TextButton(onClick = feedbackClick {
                                         viewModel.cancelAnalysis(); step = CameraStep.PHOTO_CONFIRM
-                                    }) { Text("取消") }
+                                    }) { Text(t("取消", "取消", "Cancel", "キャンセル", "Cancelar", "Annuler")) }
                                 }
                             }
                         }
@@ -143,11 +144,11 @@ fun CameraScreen(
                         is CameraViewModel.AnalysisState.NoFood -> {
                             AnalysisErrorContent(
                                 emoji = "🍽️",
-                                title = "没有识别到食物",
-                                body = "照片中没有检测到食物，请重新拍摄清晰的餐食照片",
-                                primaryLabel = "重新拍摄",
+                                title = t("没有识别到食物", "沒有辨識到食物", "No Food Detected", "食べ物が検出されませんでした", "No se detectó comida", "Aucun aliment détecté"),
+                                body = t("照片中没有检测到食物，请重新拍摄清晰的餐食照片", "照片中沒有偵測到食物，請重新拍攝清晰的餐點照片", "No meal was found in this photo. Please try a clearer angle.", "食事が写っていないようです。明るくはっきり撮影してください。", "No hay comida visible. Intenta otra foto más clara.", "Aucun plat reconnu. Prenez une photo plus nette."),
+                                primaryLabel = t("重新拍摄", "重新拍攝", "Retake Photo", "撮り直す", "Repetir foto", "Reprendre"),
                                 onPrimary = { viewModel.retake(); step = CameraStep.PREVIEW },
-                                secondaryLabel = "改用文字记录",
+                                secondaryLabel = t("改用文字记录", "改用文字紀錄", "Enter as Text", "テキスト入力へ", "Escribir texto", "Saisir en texte"),
                                 onSecondary = onNavigateToTextRecord
                             )
                         }
@@ -155,21 +156,21 @@ fun CameraScreen(
                             if (analysis.visionMissing) {
                                 AnalysisErrorContent(
                                     emoji = "👁️",
-                                    title = "未配置视觉模型",
-                                    body = "拍照识食需要视觉模型（如 GLM-4V / Qwen-VL / GPT-4o）。你也可以改用文字描述记录。",
-                                    primaryLabel = "去配置视觉模型",
+                                    title = t("未配置视觉模型", "未設定視覺模型", "No Vision Model Configured", "画像認識モデルが未設定", "Sin modelo visual", "Aucun modèle vision"),
+                                    body = t("拍照识食需要视觉模型（如 GLM-4V / Qwen-VL / GPT-4o）。你也可以改用文字描述记录。", "拍照辨識需要視覺模型（如 GLM-4V / Qwen-VL / GPT-4o）。您也可改用文字描述紀錄。", "Scanning meals requires a vision-capable model (e.g., GPT-4o / Qwen-VL / GLM-4V), or log via text.", "写真記録には画像対応モデル（GPT-4o / Qwen-VL 等）が必要です。テキスト入力も利用できます。", "Escanear platos requiere un modelo visual (GPT-4o, Qwen-VL, GLM-4V) o usa texto.", "L'analyse photo requiert un modèle vision (GPT-4o, Qwen-VL, GLM-4V) ou la saisie texte."),
+                                    primaryLabel = t("去配置视觉模型", "去設定視覺模型", "Configure Vision Model", "モデルを設定する", "Configurar modelo", "Configurer l'IA"),
                                     onPrimary = onNavigateToAiSettings,
-                                    secondaryLabel = "改用文字记录",
+                                    secondaryLabel = t("改用文字记录", "改用文字紀錄", "Enter as Text", "テキスト入力へ", "Escribir texto", "Saisir en texte"),
                                     onSecondary = onNavigateToTextRecord
                                 )
                             } else {
                                 AnalysisErrorContent(
                                     emoji = "⚠️",
-                                    title = "分析失败",
+                                    title = t("分析失败", "分析失敗", "Analysis Failed", "解析に失敗しました", "Error de análisis", "Échec de l'analyse"),
                                     body = analysis.message,
-                                    primaryLabel = "重试",
+                                    primaryLabel = t("重试", "重試", "Retry", "再試行", "Reintentar", "Réessayer"),
                                     onPrimary = { viewModel.analyze(context) },
-                                    secondaryLabel = "重新拍摄",
+                                    secondaryLabel = t("重新拍摄", "重新拍攝", "Retake Photo", "撮り直す", "Repetir foto", "Reprendre"),
                                     onSecondary = { viewModel.retake(); step = CameraStep.PREVIEW }
                                 )
                             }
@@ -235,9 +236,9 @@ private fun CameraPreviewContent(
             modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.Close, "返回", tint = Color.White) }
+            IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.Close, t("返回", "返回", "Back", "戻る", "Volver", "Retour"), tint = Color.White) }
             Spacer(Modifier.weight(1f))
-            Text("拍照识食", color = Color.White, fontWeight = FontWeight.SemiBold)
+            Text(t("拍照识食", "拍照辨識", "Scan Meal", "写真で記録", "Escanear plato", "Scanner un repas"), color = Color.White, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             Spacer(Modifier.size(48.dp))
         }
@@ -249,7 +250,7 @@ private fun CameraPreviewContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = feedbackClick(onGalleryClick), modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Filled.PhotoLibrary, "相册", tint = Color.White, modifier = Modifier.size(30.dp))
+                Icon(Icons.Filled.PhotoLibrary, t("相册", "相簿", "Gallery", "アルバム", "Galería", "Galerie"), tint = Color.White, modifier = Modifier.size(30.dp))
             }
             // capture button
             Box(
@@ -297,17 +298,33 @@ private fun PermissionRequestContent(
     ) {
         Text("📷", style = MaterialTheme.typography.displayMedium)
         Spacer(Modifier.height(16.dp))
-        Text("需要相机权限", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(t("需要相机权限", "需要相機權限", "Camera Access Needed", "カメラ権限が必要です", "Se necesita permiso de cámara", "Accès caméra requis"),
+            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
-        Text("拍摄食物照片后，AI 将自动识别并估算营养。照片仅保存在本机。",
+        Text(
+            t(
+                "拍摄食物照片后，AI 将自动识别并估算营养。照片仅保存在本机。",
+                "拍攝食物照片後，AI 將自動辨識並估算營養。照片僅儲存在本機。",
+                "Take a meal photo for AI macro estimation. Photos stay on your device.",
+                "食事の写真を撮影すると AI が栄養を推定します。写真は端末内にのみ保存されます。",
+                "Toma una foto para estimar nutrientes con IA. Las fotos se guardan solo localmente.",
+                "Prenez votre plat en photo pour l'analyse IA. Les photos restent en local."
+            ),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Spacer(Modifier.height(24.dp))
-        Button(onClick = feedbackClick(onRequest), shape = RoundedCornerShape(26.dp)) { Text("授权相机") }
+        Button(onClick = feedbackClick(onRequest), shape = RoundedCornerShape(26.dp)) {
+            Text(t("授权相机", "授權相機", "Allow Camera", "カメラを許可", "Permitir cámara", "Autoriser la caméra"))
+        }
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = feedbackClick(onGalleryClick), shape = RoundedCornerShape(26.dp)) { Text("从相册选择") }
+        OutlinedButton(onClick = feedbackClick(onGalleryClick), shape = RoundedCornerShape(26.dp)) {
+            Text(t("从相册选择", "從相簿選擇", "Choose from Album", "アルバムから選択", "Elegir de galería", "Choisir dans l'album"))
+        }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = feedbackClick(onBack)) { Text("返回") }
+        TextButton(onClick = feedbackClick(onBack)) {
+            Text(t("返回", "返回", "Back", "戻る", "Volver", "Retour"))
+        }
     }
 }
 
@@ -321,7 +338,7 @@ private fun PhotoConfirmContent(
         Box(modifier = Modifier.fillMaxWidth().weight(1f).background(Color.Black)) {
             AsyncImage(
                 model = photoUri,
-                contentDescription = "拍摄的食物照片",
+                contentDescription = t("拍摄的食物照片", "拍攝的食物照片", "Captured meal photo", "撮影した食事の写真", "Foto de comida", "Photo du repas"),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit
             )
@@ -334,12 +351,12 @@ private fun PhotoConfirmContent(
                 onClick = feedbackClick(onRetake),
                 modifier = Modifier.weight(1f).height(52.dp),
                 shape = RoundedCornerShape(26.dp)
-            ) { Text("重拍") }
+            ) { Text(t("重拍", "重拍", "Retake", "撮り直す", "Repetir", "Reprendre")) }
             Button(
                 onClick = feedbackClick(onUse),
                 modifier = Modifier.weight(1f).height(52.dp),
                 shape = RoundedCornerShape(26.dp)
-            ) { Text("使用照片") }
+            ) { Text(t("使用照片", "使用照片", "Use Photo", "この写真を使う", "Usar foto", "Utiliser")) }
         }
     }
 }
@@ -397,8 +414,9 @@ private fun ResultConfirmContent(
                 contentScale = ContentScale.Crop)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("确认识别结果", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Text("识别自 ${(uiState.analysisState as? CameraViewModel.AnalysisState.Success)?.modelLabel ?: "AI"}",
+                Text(t("确认识别结果", "確認辨識結果", "Review Results", "認識結果を確認", "Confirmar análisis", "Vérifier l'analyse"),
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text("${t("识别自", "辨識自", "Analyzed by", "モデル:", "Analizado por", "Analysé par")} ${(uiState.analysisState as? CameraViewModel.AnalysisState.Success)?.modelLabel ?: "AI"}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -413,7 +431,7 @@ private fun ResultConfirmContent(
             onAddToLibrary = onAddToLibrary,
             onCancel = onRetake,
             onSave = onSave,
-            cancelLabel = "重拍",
+            cancelLabel = t("重拍", "重拍", "Retake", "撮り直す", "Repetir", "Reprendre"),
             libraryStatus = libraryStatus
         )
     }

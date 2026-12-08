@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import com.shiji.app.ui.i18n.t
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -88,17 +89,19 @@ internal fun AvatarCropDialog(bitmap: Bitmap, onCrop: (Bitmap) -> Unit, onDismis
     }
 
     val frameShape = RoundedCornerShape(12.dp)
+    val previewLabel = t("头像裁剪预览", "頭像裁切預覽", "Avatar crop preview", "アバター切り抜きプレビュー", "Vista previa del recorte", "Aperçu du recadrage")
+    val zoomLabel = t("头像缩放", "頭像縮放", "Avatar zoom", "アバター拡大・縮小", "Zoom del avatar", "Zoom de l'avatar")
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("裁剪头像") },
+        title = { Text(t("裁剪头像", "裁切頭像", "Crop Avatar", "アバターをトリミング", "Recortar avatar", "Recadrer l'avatar")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("拖动图片选择范围，双指或滑杆可以缩放。", style = MaterialTheme.typography.bodyMedium)
+                Text(t("拖动图片选择范围，双指或滑杆可以缩放。", "拖曳圖片選擇範圍，雙指或滑桿可縮放。", "Drag to position, pinch or slide to zoom.", "ドラッグで位置を調整し、ピンチまたはスライダーで拡大・縮小します。", "Arrastra para mover y pellizca o desliza para hacer zoom.", "Faites glisser pour ajuster et pincez ou utilisez le curseur pour zoomer."), style = MaterialTheme.typography.bodyMedium)
                 Canvas(
                     Modifier.fillMaxWidth().aspectRatio(1f)
                         .clip(frameShape).background(MaterialTheme.colorScheme.surfaceVariant)
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, frameShape)
-                        .semantics { contentDescription = "头像裁剪预览" }
+                        .semantics { contentDescription = previewLabel }
                         .pointerInput(crop) {
                             detectTransformGestures { centroid, pan, zoomChange, _ ->
                                 val edge = size.width.toFloat()
@@ -134,15 +137,15 @@ internal fun AvatarCropDialog(bitmap: Bitmap, onCrop: (Bitmap) -> Unit, onDismis
                     value = zoom,
                     onValueChange = { placeImage(it, Offset(offsetX, offsetY)) },
                     valueRange = 1f..MaxAvatarZoom,
-                    modifier = Modifier.semantics { contentDescription = "头像缩放" }
+                    modifier = Modifier.semantics { contentDescription = zoomLabel }
                 )
             }
         },
         confirmButton = {
             Button(onClick = feedbackClick { onCrop(crop.render(bitmap, zoom, Offset(offsetX, offsetY))) }) {
-                Text("使用头像")
+                Text(t("使用头像", "使用頭像", "Use Avatar", "この画像を使う", "Usar avatar", "Utiliser"))
             }
         },
-        dismissButton = { TextButton(onClick = feedbackClick(onDismiss)) { Text("取消裁剪") } }
+        dismissButton = { TextButton(onClick = feedbackClick(onDismiss)) { Text(t("取消裁剪", "取消裁切", "Cancel", "キャンセル", "Cancelar", "Annuler")) } }
     )
 }

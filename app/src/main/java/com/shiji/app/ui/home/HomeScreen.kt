@@ -23,7 +23,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.shiji.app.ui.components.*
+import com.shiji.app.ui.i18n.currentLang
+import com.shiji.app.ui.i18n.t
 import com.shiji.app.ui.theme.*
+import com.shiji.core.common.i18n.I18nFormats
 import com.shiji.core.data.entity.HealthMetricEntity
 import com.shiji.core.data.entity.FoodRecordEntity
 import com.shiji.core.data.datastore.HabitPlan
@@ -77,6 +80,7 @@ internal fun HomeScreen(
 ) {
     val today = LocalDate.now()
     val isToday = selectedDate == today
+    val activeLang = currentLang()
     val totalCal = todayRecords.sumOf { it.calories }.toFloat()
     val totalProtein = todayRecords.sumOf { it.proteinGrams }.toFloat()
     val totalCarbs = todayRecords.sumOf { it.carbsGrams }.toFloat()
@@ -135,13 +139,15 @@ internal fun HomeScreen(
                     Column(
                         modifier = Modifier.feedbackClickable { showDatePicker = true }
                     ) {
-                        Text(if (isToday) "今天" else "补签",
+                        Text(
+                            if (isToday) t("今天", "今天", "Today", "今日", "Hoy", "Aujourd'hui")
+                            else t("补签", "補簽", "Past Day", "過去の日", "Día anterior", "Jour passé"),
                             style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                if (isToday) formatDateLabel(selectedDate)
-                                else selectedDate.format(DateTimeFormatter.ofPattern("M月d日 EEEE")),
+                                "${I18nFormats.readableMonthDay(selectedDate, activeLang)} ${I18nFormats.weekdayShort(selectedDate.dayOfWeek, activeLang)}",
                                 style = MaterialTheme.typography.headlineLarge,
                                 fontWeight = FontWeight.Bold, letterSpacing = (-0.01).em
                             )
@@ -153,62 +159,87 @@ internal fun HomeScreen(
                                 onClick = feedbackClick { onDateChange(today) },
                                 contentPadding = PaddingValues(0.dp)
                             ) {
-                                Text("← 回到今天", style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary)
+                                Text(
+                                    t("← 回到今天", "← 回到今天", "← Back to Today", "← 今日に戻る", "← Volver a hoy", "← Retour à aujourd'hui"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
                             }
                         }
                     }
                     IconButton(onClick = feedbackClick { library = true }) {
-                        Icon(Icons.Default.AddCircleOutline, "添加组件")
+                        Icon(Icons.Default.AddCircleOutline, t("添加组件", "新增小工具", "Customize Widgets", "ウィジェット管理", "Añadir widgets", "Ajouter un widget"))
                     }
                 }
             }
         }
     ) { innerPadding ->
         val colors = MaterialTheme.colorScheme
+        val lNutrition = t("营养目标", "營養目標", "Macros", "栄養目標", "Macros", "Macros")
+        val lProtein = t("蛋白质", "蛋白質", "Protein", "たんぱく質", "Proteína", "Protéines")
+        val lCarbs = t("碳水", "碳水", "Carbs", "炭水化物", "Carbos", "Glucides")
+        val lFat = t("脂肪", "脂肪", "Fat", "脂質", "Grasas", "Lipides")
+        val lMeals = if (isToday) t("今日饮食", "今日飲食", "Today's Meals", "今日の食事", "Comidas de hoy", "Repas du jour")
+        else t("当日饮食", "當日飲食", "Meals", "この日の食事", "Comidas", "Repas")
+        val lFoodLogSubtitle = t("饮食记录", "飲食紀錄", "Food entries", "食事記録", "Registros", "Entrées")
+        val lExercise = t("运动", "運動", "Activity", "運動", "Ejercicio", "Activité")
+        val lWeight = t("体重", "體重", "Weight", "体重", "Peso", "Poids")
+        val lNoRecord = t("暂无记录", "暫無紀錄", "No data", "記録なし", "Sin datos", "Aucune donnée")
+        val lWeightTrend = t("体重趋势", "體重趨勢", "Weight trend", "体重推移", "Tendencia", "Tendance")
+        val lHabits = t("习惯", "習慣", "Habits", "習慣", "Hábitos", "Habitudes")
+        val lFrequent = t("常吃速记", "常吃速記", "Frequent", "よく食べる", "Frecuentes", "Fréquents")
+        val lWeekBackfill = t("本周补录", "本週補錄", "7-Day Log", "今週の記録", "Semana", "Semaine")
+        val lRecordedDays = "${weekDays.count { it in datesWithRecords }} / 7 ${t("天有记录", "天有紀錄", "days logged", "日記録", "días", "jours")}"
+        val lWeekCalories = t("近 7 天热量", "近 7 天熱量", "7-Day Calories", "7日間カロリー", "Calorías 7 días", "Calories 7 jours")
+        val lMedication = t("用药", "用藥", "Meds", "服薬", "Medicación", "Traitement")
+        val lMedicationSub = t("查看用药计划", "檢視用藥計畫", "View schedule", "予定を確認", "Ver pauta", "Voir le suivi")
+        val lLabs = t("化验", "檢驗", "Labs", "検査", "Análisis", "Bilans")
+        val lLabsSub = t("查看实测记录", "檢視實測紀錄", "View lab results", "結果を確認", "Ver resultados", "Voir résultats")
+        val lTargetKcal = "${t("目标", "目標", "Goal", "目標", "Meta", "Objectif")} $exerciseGoal kcal"
+        val lEntriesCount = t("${todayRecords.size} 条", "${todayRecords.size} 筆", "${todayRecords.size} items", "${todayRecords.size} 件", "${todayRecords.size} elem.", "${todayRecords.size} ajouts")
         val widgets = buildList {
-            add(FeatureWidget("nutrition", "营养目标", Icons.Default.Restaurant, proteinColor,
+            add(FeatureWidget("nutrition", lNutrition, Icons.Default.Restaurant, proteinColor,
                 initial = true, open = onNavigateToGoals) {
-                listOf(Triple("蛋白质", totalProtein to proteinTarget, proteinColor),
-                    Triple("碳水", totalCarbs to carbsTarget, carbsColor),
-                    Triple("脂肪", totalFat to fatTarget, fatColor)).forEach { (name, amounts, tint) ->
+                listOf(Triple(lProtein, totalProtein to proteinTarget, proteinColor),
+                    Triple(lCarbs, totalCarbs to carbsTarget, carbsColor),
+                    Triple(lFat, totalFat to fatTarget, fatColor)).forEach { (name, amounts, tint) ->
                     Text("$name  ${amounts.first.toInt()} g", style = MaterialTheme.typography.labelMedium)
                     NutrientProgress(amounts.first, amounts.second, tint, visit, active)
                 }
             })
-            add(FeatureWidget("meals", if (isToday) "今日饮食" else "当日饮食", Icons.Default.MenuBook, colors.secondary,
+            add(FeatureWidget("meals", lMeals, Icons.Default.MenuBook, colors.secondary,
                 initial = true, open = onNavigateToDietLog) {
-                WidgetValue("${todayRecords.size} 条", "饮食记录")
+                WidgetValue(lEntriesCount, lFoodLogSubtitle)
                 todayRecords.sortedByDescending { it.recordTime }.take(2).forEach {
                     Text(it.foodName, maxLines = 1, style = MaterialTheme.typography.labelMedium)
                 }
             })
-            add(FeatureWidget("exercise", "运动", Icons.Default.DirectionsRun, exerciseColor,
+            add(FeatureWidget("exercise", lExercise, Icons.Default.DirectionsRun, exerciseColor,
                 fixedRows = true, open = { editor = true }) {
                 val amount = if (net || fraction.value > 0f) exercise * (1f - fraction.value) else exercise
-                WidgetValue("${amount.toInt()} kcal", "目标 $exerciseGoal kcal")
+                WidgetValue("${amount.toInt()} kcal", lTargetKcal)
                 NutrientProgress(amount, exerciseGoal.toFloat(), exerciseColor, visit, active)
             })
-            add(FeatureWidget("weight", "体重", Icons.Default.MonitorWeight, colors.secondary,
+            add(FeatureWidget("weight", lWeight, Icons.Default.MonitorWeight, colors.secondary,
                 size = WidgetSize.Trend, open = onNavigateToWeight) {
                 val latest = weightHistory.lastOrNull()
-                WidgetValue(latest?.let { "${it.value} kg" } ?: "暂无记录", latest?.recordDate.orEmpty())
-                if (latest != null) WidgetTrend(weightHistory.map { it.value }, colors.secondary, "体重趋势")
+                WidgetValue(latest?.let { "${it.value} kg" } ?: lNoRecord, latest?.recordDate.orEmpty())
+                if (latest != null) WidgetTrend(weightHistory.map { it.value }, colors.secondary, lWeightTrend)
             })
-            add(FeatureWidget("habits", "习惯", Icons.Default.Checklist, colors.primary,
+            add(FeatureWidget("habits", lHabits, Icons.Default.Checklist, colors.primary,
                 fixedRows = true, inlineHeader = true, open = onNavigateToHabits) {
                 HabitWidgetContent(habits, selectedDate, onCompleteHabit)
             })
-            add(FeatureWidget("frequent-foods", "常吃速记", Icons.Default.RestaurantMenu, colors.tertiary,
+            add(FeatureWidget("frequent-foods", lFrequent, Icons.Default.RestaurantMenu, colors.tertiary,
                 size = WidgetSize.Trend, glass = true, open = {
                     frequent.firstOrNull()?.let { repeatFood = it } ?: onNavigateToManual()
                 }) { FrequentFoodRows(frequent) { repeatFood = it } })
-            add(FeatureWidget("week-backfill", "本周补录", Icons.Default.CalendarMonth, colors.secondary,
+            add(FeatureWidget("week-backfill", lWeekBackfill, Icons.Default.CalendarMonth, colors.secondary,
                 fixedRows = true, inlineHeader = true, glass = true, open = { showBackfill = true }) {
                 BackfillPreview(weekDays, datesWithRecords)
-                Text("${weekDays.count { it in datesWithRecords }} / 7 天有记录", style = MaterialTheme.typography.labelSmall)
+                Text(lRecordedDays, style = MaterialTheme.typography.labelSmall)
             })
-            add(FeatureWidget("week-calories", "近 7 天热量", Icons.Default.ShowChart, colors.primary,
+            add(FeatureWidget("week-calories", lWeekCalories, Icons.Default.ShowChart, colors.primary,
                 size = WidgetSize.Trend, glass = true, open = onNavigateToDietLog) {
                 WeeklyCaloriesPreview(weekDays, weekRecords, calorieTarget) { day ->
                     onDateChange(day)
@@ -216,10 +247,10 @@ internal fun HomeScreen(
                 }
             })
             if (onNavigateToHealth != null) {
-                add(FeatureWidget("medication", "用药", Icons.Default.Medication, colors.secondary,
-                    open = { onNavigateToHealth(HomeCard.Medication) }) { Text("查看用药计划") })
-                add(FeatureWidget("labs", "化验", Icons.Default.Biotech, colors.tertiary,
-                    open = { onNavigateToHealth(HomeCard.Labs) }) { Text("查看实测记录") })
+                add(FeatureWidget("medication", lMedication, Icons.Default.Medication, colors.secondary,
+                    open = { onNavigateToHealth(HomeCard.Medication) }) { Text(lMedicationSub) })
+                add(FeatureWidget("labs", lLabs, Icons.Default.Biotech, colors.tertiary,
+                    open = { onNavigateToHealth(HomeCard.Labs) }) { Text(lLabsSub) })
             }
         }
         WidgetDesktop(widgets, storedLayout, saveLayout, library, { library = false },
@@ -259,7 +290,7 @@ internal fun HomeScreen(
                             ),
                             elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 3.dp)
                         ) {
-                            Text("记录运动")
+                            Text(t("记录运动", "記錄運動", "Log Activity", "運動を記録", "Registrar ejercicio", "Noter l'activité"))
                         }
                     }
                 }
@@ -268,27 +299,17 @@ internal fun HomeScreen(
                         modifier = Modifier.fillMaxWidth().testTag("home-fixed-record"),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        QuickEntryCard(icon = Icons.Filled.CameraAlt, label = "拍照识食",
+                        QuickEntryCard(icon = Icons.Filled.CameraAlt,
+                            label = t("拍照识食", "拍照辨識", "Scan", "写真", "Foto", "Photo"),
                             onClick = onNavigateToCamera, modifier = Modifier.weight(1f))
-                        QuickEntryCard(icon = Icons.Outlined.Create, label = "文字记录",
+                        QuickEntryCard(icon = Icons.Outlined.Create,
+                            label = t("文字记录", "文字紀錄", "Text", "テキスト", "Texto", "Texte"),
                             onClick = onNavigateToTextRecord, modifier = Modifier.weight(1f))
-                        QuickEntryCard(icon = Icons.Filled.EditNote, label = "手动记录",
+                        QuickEntryCard(icon = Icons.Filled.EditNote,
+                            label = t("手动记录", "手動紀錄", "Manual", "手動", "Manual", "Manuel"),
                             onClick = onNavigateToManual, modifier = Modifier.weight(1f))
                     }
                 }
             })
     }
-}
-
-private fun formatDateLabel(date: LocalDate): String {
-    val dayOfWeek = when (date.dayOfWeek) {
-        java.time.DayOfWeek.MONDAY -> "周一"
-        java.time.DayOfWeek.TUESDAY -> "周二"
-        java.time.DayOfWeek.WEDNESDAY -> "周三"
-        java.time.DayOfWeek.THURSDAY -> "周四"
-        java.time.DayOfWeek.FRIDAY -> "周五"
-        java.time.DayOfWeek.SATURDAY -> "周六"
-        else -> "周日"
-    }
-    return "${date.monthValue}月${date.dayOfMonth}日 $dayOfWeek"
 }

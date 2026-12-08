@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.shiji.core.common.i18n.tr
 
 /**
  * Health tracking feature screen — skeleton for Phase 0.
@@ -19,7 +20,7 @@ fun HealthScreen(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "健康追踪",
+            text = tr("健康追踪", "健康追蹤", "Health", "ヘルスケア", "Salud", "Santé"),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground
         )

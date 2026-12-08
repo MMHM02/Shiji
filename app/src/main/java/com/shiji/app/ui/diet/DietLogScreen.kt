@@ -23,9 +23,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shiji.core.common.i18n.I18nFormats
 import com.shiji.core.common.util.PortionConverter
 import com.shiji.core.data.entity.FoodRecordEntity
 import com.shiji.app.ui.components.RecordDateSheet
+import com.shiji.app.ui.i18n.currentLang
+import com.shiji.app.ui.i18n.t
 import com.shiji.app.ui.theme.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -53,22 +56,29 @@ fun DietLogScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("饮食日志", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = feedbackClick(onBack)) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                title = { Text(t("饮食日志", "飲食日誌", "Food Log", "食事ログ", "Registro", "Journal"), fontWeight = FontWeight.SemiBold) },
+                navigationIcon = {
+                    IconButton(onClick = feedbackClick(onBack)) {
+                        Icon(Icons.Filled.ArrowBack, t("返回", "返回", "Back", "戻る", "Volver", "Retour"))
+                    }
+                },
                 actions = {
-                    TextButton(onClick = feedbackClick(onAddRecord)) { Text("记一餐") }
+                    TextButton(onClick = feedbackClick(onAddRecord)) {
+                        Text(t("记一餐", "記一餐", "Log Meal", "記録する", "Añadir", "Ajouter"))
+                    }
                     IconButton(onClick = feedbackClick { showCalendar = true }) {
-                        Icon(Icons.Filled.CalendarMonth, "日历")
+                        Icon(Icons.Filled.CalendarMonth, t("日历", "日曆", "Calendar", "カレンダー", "Calendario", "Calendrier"))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
     ) { innerPadding ->
+        val activeLang = currentLang()
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             // Date display
             Text(
-                text = date.format(DateTimeFormatter.ofPattern("M月d日 EEEE")),
+                text = "${I18nFormats.readableMonthDay(date, activeLang)} ${I18nFormats.weekdayShort(date.dayOfWeek, activeLang)}",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -97,8 +107,12 @@ fun DietLogScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("📋", style = MaterialTheme.typography.displayLarge)
                         Spacer(Modifier.height(12.dp))
-                        Text(if (date == LocalDate.now()) "今天还没有记录" else "这一天还没有记录", style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            if (date == LocalDate.now()) t("今天还没有记录", "今天還沒有紀錄", "No meals logged today", "今日の記録はまだありません", "Sin comidas registradas hoy", "Aucun repas noté aujourd'hui")
+                            else t("这一天还没有记录", "這一天還沒有紀錄", "No meals logged on this day", "この日の記録はありません", "Sin comidas registradas este día", "Aucun repas noté ce jour"),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             } else {
@@ -117,9 +131,9 @@ fun DietLogScreen(
                             item {
                                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(PortionConverter.mealTypeDisplay(mealType),
+                                    Text(PortionConverter.mealTypeDisplay(mealType, activeLang),
                                         style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                                    Text("小计: ${subtotal.toInt()} kcal",
+                                    Text("${t("小计", "小計", "Subtotal", "小計", "Subtotal", "Sous-total")}: ${subtotal.toInt()} kcal",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -146,7 +160,7 @@ fun DietLogScreen(
                                         Text(" kcal", style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         IconButton(onClick = feedbackClick { onDeleteRecord(record.id) }) {
-                                            Icon(Icons.Filled.Delete, "删除", tint = MaterialTheme.colorScheme.error)
+                                            Icon(Icons.Filled.Delete, t("删除", "刪除", "Delete", "削除", "Eliminar", "Supprimer"), tint = MaterialTheme.colorScheme.error)
                                         }
                                     }
                                 }
@@ -158,7 +172,8 @@ fun DietLogScreen(
                             Row(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically) {
-                                Text("食物总摄入", fontWeight = FontWeight.SemiBold,
+                                Text(t("食物总摄入", "食物總攝取", "Total Food Intake", "食事合計", "Total de alimentos", "Total des apports"),
+                                    fontWeight = FontWeight.SemiBold,
                                     style = MaterialTheme.typography.titleMedium)
                                 Text("${records.sumOf { it.calories }.toInt()} kcal",
                                     fontFamily = FontFamily.Monospace,
@@ -179,9 +194,11 @@ fun DietLogScreen(
                                 Text("💧", style = MaterialTheme.typography.titleLarge)
                                 Spacer(Modifier.width(8.dp))
                                 Column {
-                                    Text("饮水", fontWeight = FontWeight.SemiBold,
+                                    Text(t("饮水", "飲水", "Water", "水分", "Agua", "Eau"),
+                                        fontWeight = FontWeight.SemiBold,
                                         style = MaterialTheme.typography.titleMedium)
-                                    Text("目标 $waterGoalMl ml", style = MaterialTheme.typography.bodySmall,
+                                    Text("${t("目标", "目標", "Goal", "目標", "Meta", "Obj.")} $waterGoalMl ml",
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }

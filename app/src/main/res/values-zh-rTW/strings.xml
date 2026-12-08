@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">食記</string>
+    <string name="nav_home">首頁</string>
+    <string name="nav_data">數據</string>
+    <string name="nav_profile">我的</string>
+    <string name="diet_log">飲食紀錄</string>
+    <string name="camera_capture">拍照辨識</string>
+    <string name="voice_record">語音紀錄</string>
+    <string name="manual_entry">手動新增</string>
+    <string name="food_name">食物名稱</string>
+    <string name="calories">熱量</string>
+    <string name="portion">份量</string>
+    <string name="health_tracking">健康追蹤</string>
+    <string name="weight">體重</string>
+    <string name="exercise">運動</string>
+    <string name="water">水分</string>
+    <string name="ai_config">AI 設定</string>
+    <string name="api_key">API Key</string>
+    <string name="model_selection">模型選擇</string>
+    <string name="vision_model">視覺模型</string>
+    <string name="text_model">文字模型</string>
+    <string name="confirm">確認</string>
+    <string name="cancel">取消</string>
+    <string name="save">儲存</string>
+    <string name="delete">刪除</string>
+    <string name="edit">編輯</string>
+    <string name="retry">重試</string>
+    <string name="loading">載入中…</string>
+    <string name="widget_description">食記 — 今日熱量圓環，快速檢視飲食進度</string>
+</resources>

@@ -2,6 +2,7 @@ package com.shiji.core.data.repository
 
 import android.content.Context
 import android.net.Uri
+import com.shiji.core.common.i18n.tr
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -20,9 +21,27 @@ data class FitnessExportData(
     val foodRecords: List<FoodRecordExportItem> = emptyList(),
     val healthMetrics: List<HealthMetricExportItem> = emptyList(),
     val cachedFoods: List<CachedFoodExportItem> = emptyList(),
-    val aiProviders: List<AiProviderExportItem> = emptyList()
+    val aiProviders: List<AiProviderExportItem> = emptyList(),
+    val appState: AppMigrationData? = null
 )
 const val CURRENT_BACKUP_VERSION = 2
+const val FULL_MIGRATION_BACKUP_VERSION = 3
+
+@Serializable
+data class AppMigrationData(
+    val isDarkTheme: Boolean? = null,
+    val userName: String? = null,
+    val userAvatar: String? = null,
+    val avatarPngBase64: String? = null,
+    val exerciseGoalKcal: Int? = null,
+    val waterGoalMl: Int? = null,
+    val dailyCaloriesTarget: Int? = null,
+    val goalType: String? = null,
+    val preferenceStrings: Map<String, String> = emptyMap(),
+    val appearancePrefs: Map<String, String> = emptyMap(),
+    val healthJournalJson: String? = null,
+    val encryptedHealthJournalBase64: String? = null
+)
 
 @Serializable data class UserProfileData(
     val heightCm: Double?, val weightKg: Double?, val goalType: String,
@@ -33,7 +52,8 @@ const val CURRENT_BACKUP_VERSION = 2
     val mealType: String, val recordDate: String, val recordTime: String,
     val foodName: String, val portion: Double, val portionUnit: String,
     val calories: Double, val proteinGrams: Double, val carbsGrams: Double, val fatGrams: Double,
-    val source: String, val note: String?, val fiberGrams: Double = 0.0, val aiModel: String? = null
+    val source: String, val note: String?, val fiberGrams: Double = 0.0, val aiModel: String? = null,
+    val reportOwner: String? = null
 )
 @Serializable data class HealthMetricExportItem(
     val metricType: String, val value: Double, val unit: String,
@@ -101,12 +121,14 @@ class DataExportManager {
 
     private fun validateBackup(content: String): FitnessExportData {
         val data = fromJson(content)
-        require(data.version in 1..CURRENT_BACKUP_VERSION) { "不支持此备份版本" }
+        require(data.version in 1..FULL_MIGRATION_BACKUP_VERSION) {
+            tr("不支持此备份版本", "不支援此備份版本", "Unsupported backup version", "このバックアップバージョンには対応していません", "Versión de respaldo no compatible", "Version de sauvegarde non prise en charge")
+        }
         LocalDateTime.parse(data.exportDate, DateTimeFormatter.ISO_LOCAL_DATE_TIME)
         if (data.version >= 2) {
             val fields = json.parseToJsonElement(content) as kotlinx.serialization.json.JsonObject
             require(listOf("foodRecords", "healthMetrics", "cachedFoods", "userProfile").all(fields::containsKey)) {
-                "备份缺少必要的数据字段"
+                tr("备份缺少必要的数据字段", "備份缺少必要的資料欄位", "Backup is missing required fields", "バックアップに必要なデータ項目が不足しています", "Faltan campos obligatorios en la copia", "Champs requis manquants dans la sauvegarde")
             }
         }
         return data

@@ -1,6 +1,7 @@
 package com.shiji.core.ai.parser
 
 import com.shiji.core.ai.api.FoodAnalysisResult
+import com.shiji.core.common.util.PortionConverter
 import kotlinx.serialization.json.*
 
 /**
@@ -20,7 +21,8 @@ object ResponseParser {
             FoodAnalysisResult.FoodItem(
                 name = name,
                 portion = obj.num("portion", "amount", "quantity") ?: 1.0,
-                portionUnit = obj.str("portionUnit", "portion_unit", "unit") ?: "份",
+                portionUnit = obj.str("portionUnit", "portion_unit", "unit")
+                    ?: PortionConverter.PortionUnit.SERVING.localizedDisplay(),
                 calories = obj.num("calories", "kcal", "calorie") ?: 0.0,
                 proteinGrams = obj.num("proteinGrams", "protein_grams", "protein") ?: 0.0,
                 carbsGrams = obj.num("carbsGrams", "carbs_grams", "carbs", "carbohydrates") ?: 0.0,

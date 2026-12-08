@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shiji.app.ui.i18n.t
 import com.shiji.app.ui.theme.BrandGreen
 import com.shiji.app.ui.theme.Fat
 
@@ -36,12 +37,8 @@ fun WaterProgressBar(
 ) {
     val target = waterMl.toFloat()
     val motion = rememberProgressMotion(target, visit, active)
-    var showPopup by remember { mutableStateOf(false) }
+    var showSheet by remember { mutableStateOf(false) }
     var showGoalDialog by remember { mutableStateOf(false) }
-    var confirmMl by remember { mutableIntStateOf(0) }
-    var showConfirm by remember { mutableStateOf(false) }
-
-    val quickOptions = listOf(150, 200, 300, 550)
 
     Column(
         modifier = modifier.width(52.dp).height(height),
@@ -54,78 +51,26 @@ fun WaterProgressBar(
         Text("💧", style = MaterialTheme.typography.bodySmall)
         Text("${motion.amount.value.toInt()}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = color)
         Text("/${goalMl}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        TextButton(onClick = feedbackClick { showPopup = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
+        TextButton(onClick = feedbackClick { showSheet = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
             Text("+", style = MaterialTheme.typography.labelMedium, color = color, fontWeight = FontWeight.Bold)
         }
     }
 
-    // Pick amount popup
-    if (showPopup) {
-        var customMl by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showPopup = false },
-            title = { Text("记录饮水") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        quickOptions.forEach { ml ->
-                            FilterChip(
-                                selected = false,
-                                onClick = feedbackClick { confirmMl = ml; showPopup = false; showConfirm = true },
-                                label = { Text("${ml}ml", style = MaterialTheme.typography.labelSmall) },
-                                modifier = Modifier.height(32.dp)
-                            )
-                        }
-                    }
-                    OutlinedTextField(
-                        value = customMl, onValueChange = { customMl = it.filter { c -> c.isDigit() } },
-                        label = { Text("自定义 (ml)") }, modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp), singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = BrandGreen,
-                            cursorColor = BrandGreen
-                        )
-                    )
-                    Button(
-                        onClick = feedbackClick {
-                            (customMl.toIntOrNull() ?: 0).let { if (it > 0) { onAdd(it); showPopup = false } }
-                        },
-                        enabled = customMl.toIntOrNull()?.let { it > 0 } == true,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = BrandGreen)
-                    ) { Text("确认添加", color = Color.White) }
-                }
+    if (showSheet) {
+        CustomWaterSheet(
+            title = t("记录饮水", "記錄飲水", "Log Water", "水分を記録", "Registrar agua", "Noter l'eau"),
+            waterMl = waterMl,
+            goalMl = goalMl,
+            accentColor = color,
+            onClose = { showSheet = false },
+            onConfirm = { ml ->
+                onAdd(ml)
+                showSheet = false
             },
-            confirmButton = { TextButton(onClick = feedbackClick { showGoalDialog = true; showPopup = false }) { Text("修改目标") } },
-            dismissButton = { TextButton(onClick = feedbackClick { showPopup = false }) { Text("关闭") } }
-        )
-    }
-
-    // Confirm popup (when quick chip is tapped)
-    if (showConfirm && confirmMl > 0) {
-        AlertDialog(
-            onDismissRequest = { showConfirm = false },
-            title = { Text("确认加水量", textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()) },
-            text = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                    Text("${confirmMl}ml", style = MaterialTheme.typography.displayMedium,
-                        fontWeight = FontWeight.Bold, color = color)
-                }
-            },
-            confirmButton = {
-                Button(onClick = feedbackClick { onAdd(confirmMl); showConfirm = false },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandGreen),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-                    Text("确定", color = Color.White)
-                }
-            },
-            dismissButton = { TextButton(onClick = feedbackClick { showConfirm = false }) { Text("取消") } }
+            onEditGoal = {
+                showSheet = false
+                showGoalDialog = true
+            }
         )
     }
 
@@ -134,16 +79,17 @@ fun WaterProgressBar(
         var goalInput by remember { mutableStateOf(goalMl.toString()) }
         AlertDialog(
             onDismissRequest = { showGoalDialog = false },
-            title = { Text("每日饮水目标") },
+            title = { Text(t("每日饮水目标", "每日飲水目標", "Daily Water Goal", "1日の水分目標", "Meta diaria de agua", "Objectif hydrique")) },
             text = {
                 OutlinedTextField(value = goalInput,
                     onValueChange = { goalInput = it.filter { c -> c.isDigit() } },
-                    label = { Text("目标 (ml)") }, singleLine = true, shape = RoundedCornerShape(12.dp))
+                    label = { Text(t("目标 (ml)", "目標 (ml)", "Goal (ml)", "目標 (ml)", "Meta (ml)", "Objectif (ml)")) },
+                    singleLine = true, shape = RoundedCornerShape(12.dp))
             },
             confirmButton = { TextButton(onClick = feedbackClick {
                 (goalInput.toIntOrNull() ?: goalMl).let { if (it > 0) onSetGoal(it) }; showGoalDialog = false
-            }) { Text("保存") } },
-            dismissButton = { TextButton(onClick = feedbackClick { showGoalDialog = false }) { Text("取消") } }
+            }) { Text(t("保存", "儲存", "Save", "保存", "Guardar", "Enregistrer")) } },
+            dismissButton = { TextButton(onClick = feedbackClick { showGoalDialog = false }) { Text(t("取消", "取消", "Cancel", "キャンセル", "Cancelar", "Annuler")) } }
         )
     }
 }

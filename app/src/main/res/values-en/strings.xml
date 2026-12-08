@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShiJi</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_data">Data</string>
+    <string name="nav_profile">Profile</string>
+    <string name="diet_log">Food Log</string>
+    <string name="camera_capture">Scan Meal</string>
+    <string name="voice_record">Voice Log</string>
+    <string name="manual_entry">Manual Entry</string>
+    <string name="food_name">Food Name</string>
+    <string name="calories">Calories</string>
+    <string name="portion">Portion</string>
+    <string name="health_tracking">Health</string>
+    <string name="weight">Weight</string>
+    <string name="exercise">Exercise</string>
+    <string name="water">Water</string>
+    <string name="ai_config">AI Settings</string>
+    <string name="api_key">API Key</string>
+    <string name="model_selection">Model Selection</string>
+    <string name="vision_model">Vision Model</string>
+    <string name="text_model">Text Model</string>
+    <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="retry">Retry</string>
+    <string name="loading">Loading…</string>
+    <string name="widget_description">ShiJi — Daily calorie ring and quick meal progress</string>
+</resources>

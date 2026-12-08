@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shiji.core.ai.api.AiException
 import com.shiji.core.ai.manager.AiServiceManager
+import com.shiji.core.common.i18n.tr
 import com.shiji.core.common.result.Result
+import com.shiji.core.common.util.PortionConverter
 import com.shiji.core.data.entity.CachedFoodItemEntity
 import com.shiji.core.data.entity.FoodRecordEntity
 import com.shiji.core.data.repository.FoodRepositoryImpl
@@ -85,7 +87,12 @@ class FoodLogEntryViewModel @Inject constructor(
                 is Result.Success -> {
                     if (result.data.isEmpty()) {
                         _uiState.update {
-                            it.copy(parseState = ParseState.Failed("没有从描述中识别到食物，请换个说法试试", aiMissing = false))
+                            it.copy(
+                                parseState = ParseState.Failed(
+                                    tr("没有从描述中识别到食物，请换个说法试试", "沒有從描述中辨識到食物，請換個說法試試", "No food items detected — try rephrasing", "食べ物を認識できませんでした。言い換えてみてください", "No se detectaron alimentos; intenta describirlo de otro modo", "Aucun aliment reconnu, essayez de reformuler"),
+                                    aiMissing = false
+                                )
+                            )
                         }
                     } else {
                         _uiState.update {
@@ -110,7 +117,7 @@ class FoodLogEntryViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 parseState = ParseState.Failed(
-                                    (e as? AiException)?.message ?: "解析失败，请重试",
+                                    (e as? AiException)?.message ?: tr("解析失败，请重试", "解析失敗，請重試", "Parse failed — please retry", "解析に失敗しました。再試行してください", "Error al analizar", "Échec de l'analyse"),
                                     aiMissing = false
                                 )
                             )
@@ -190,7 +197,9 @@ class FoodLogEntryViewModel @Inject constructor(
                         fatGrams = item.fatGrams,
                         source = source,
                         aiModel = model,
-                        note = if (state.parseState == ParseState.OfflineEstimated) "离线估算" else null
+                        note = if (state.parseState == ParseState.OfflineEstimated) {
+                            tr("离线估算", "離線估算", "Offline estimate", "オフライン推定", "Estimación local", "Estimation locale")
+                        } else null
                     )
                 )
             }
@@ -202,7 +211,7 @@ class FoodLogEntryViewModel @Inject constructor(
     // Offline keyword estimate removed per user request — AI not configured shows a clean error prompt instead.
 
     private fun offlineEstimate(text: String): EditableFoodItem = EditableFoodItem(
-        name = text.take(40), portion = "1", portionUnit = "份",
+        name = text.take(40), portion = "1", portionUnit = PortionConverter.PortionUnit.SERVING.localizedDisplay(),
         calories = "0", proteinGrams = 0.0, carbsGrams = 0.0, fatGrams = 0.0,
         confidence = 0f
     )

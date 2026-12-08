@@ -2,6 +2,7 @@ package com.shiji.app.ui.profile
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.shiji.core.common.i18n.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shiji.app.BuildConfig
@@ -83,7 +84,8 @@ class AccountViewModel @Inject constructor(
         mutableState.value = mutableState.value.copy(picture = null)
         val json = call("captcha")
         val bytes = Base64.decode(json.getString("image_png"), Base64.DEFAULT)
-        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: throw IOException("验证码图片无效")
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            ?: throw IOException(tr("验证码图片无效", "驗證碼圖片無效", "Invalid captcha image", "認証コード画像が無効です", "Imagen de verificación no válida", "Image de vérification invalide"))
         mutableState.value = mutableState.value.copy(picture = Picture(json.getString("captcha_id"), bitmap))
     }
 
@@ -227,7 +229,7 @@ class AccountViewModel @Inject constructor(
     internal var themeStatus by androidx.compose.runtime.mutableStateOf("locked")
         private set
     private val guestAppearanceOwner =
-        if (BuildConfig.DEBUG) ":debug-guest:" else null
+        if (BuildConfig.DEBUG || BuildConfig.UNLOCK_APPEARANCE) ":debug-guest:" else null
     internal val colorsAvailable get() = guestAppearanceOwner != null || themeStatus == "unlocked"
     private val appearanceOwner get() = state.value.username ?: guestAppearanceOwner
 
@@ -279,6 +281,7 @@ class AccountViewModel @Inject constructor(
     }
 
     internal fun refreshTheme(receipt: String? = null) {
+        if (BuildConfig.UNLOCK_APPEARANCE) return
         val username = state.value.username ?: return
         val session = token ?: return
         if (themeBusy) return
@@ -300,7 +303,14 @@ class AccountViewModel @Inject constructor(
             } catch (e: AccountFailure) {
                 if (token == session) themeError = e.message
             } catch (_: IOException) {
-                if (token == session) themeError = "暂时无法连接账号服务，请稍后重试。"
+                if (token == session) themeError = tr(
+                    "暂时无法连接账号服务，请稍后重试。",
+                    "暫時無法連線帳號服務，請稍後重試。",
+                    "Unable to reach the account service. Please try again later.",
+                    "アカウントサービスに接続できません。しばらくしてからもう一度お試しください。",
+                    "No se puede conectar con el servicio de cuentas. Inténtalo más tarde.",
+                    "Impossible de joindre le service de compte. Veuillez réessayer plus tard."
+                )
             } finally {
                 themeBusy = false
             }
@@ -330,6 +340,11 @@ class AccountViewModel @Inject constructor(
     }
 
     fun dismissError() { mutableState.value = mutableState.value.copy(error = null) }
+
+    internal fun reloadAppearance() {
+        val owner = appearanceOwner ?: return
+        if (colorsAvailable) restoreAccent(owner)
+    }
 
     private fun restore(session: JSONObject) {
         token = session.getString("access_token")
@@ -366,7 +381,16 @@ class AccountViewModel @Inject constructor(
                 if (e.status == 401 && token != null) clear()
                 mutableState.value = mutableState.value.copy(error = e.message)
             } catch (_: IOException) {
-                mutableState.value = mutableState.value.copy(error = "暂时连不上账号服务，请检查网络后重试。")
+                mutableState.value = mutableState.value.copy(
+                    error = tr(
+                        "暂时连不上账号服务，请检查网络后重试。",
+                        "暫時連不上帳號服務，請檢查網路後重試。",
+                        "Unable to reach the account service. Check your connection and try again.",
+                        "アカウントサービスに接続できません。ネットワークを確認して再試行してください。",
+                        "No se puede conectar con el servicio de cuentas. Revisa tu conexión e inténtalo de nuevo.",
+                        "Impossible de joindre le service de compte. Vérifiez votre connexion et réessayez."
+                    )
+                )
             } finally {
                 mutableState.value = mutableState.value.copy(busy = false)
             }
@@ -386,9 +410,25 @@ class AccountViewModel @Inject constructor(
             http.newCall(request.build()).execute().use { response ->
                 val raw = response.body?.string().orEmpty()
                 val json = if (raw.isBlank()) JSONObject() else runCatching { JSONObject(raw) }
-                    .getOrElse { throw IOException("账号服务响应无效") }
+                    .getOrElse {
+                        throw IOException(tr(
+                            "账号服务响应无效",
+                            "帳號服務回應無效",
+                            "Invalid response from account service",
+                            "アカウントサービスからの応答が無効です",
+                            "Respuesta no válida del servicio de cuentas",
+                            "Réponse invalide du service de compte"
+                        ))
+                    }
                 if (!response.isSuccessful) throw AccountFailure(response.code,
-                    json.optString("message", "请求失败（HTTP ${response.code}），请稍后重试。"))
+                    json.optString("message", tr(
+                        "请求失败（HTTP ${response.code}），请稍后重试。",
+                        "請求失敗（HTTP ${response.code}），請稍後重試。",
+                        "Request failed (HTTP ${response.code}). Please try again later.",
+                        "リクエストに失敗しました（HTTP ${response.code}）。しばらくしてからもう一度お試しください。",
+                        "Error en la solicitud (HTTP ${response.code}). Inténtalo más tarde.",
+                        "Échec de la requête (HTTP ${response.code}). Veuillez réessayer plus tard."
+                    )))
                 json
             }
         }

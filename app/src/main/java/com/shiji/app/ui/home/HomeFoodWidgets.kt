@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import com.shiji.app.ui.components.feedbackClick
 import com.shiji.app.ui.components.feedbackClickable
 import com.shiji.app.ui.components.trendCurve
+import com.shiji.app.ui.i18n.currentLang
+import com.shiji.app.ui.i18n.t
+import com.shiji.core.common.i18n.I18nFormats
 import com.shiji.core.common.util.PortionConverter
 import com.shiji.core.data.entity.FoodRecordEntity
 import java.math.BigDecimal
@@ -43,7 +46,10 @@ private fun Double.portionText(): String = BigDecimal.valueOf(this).stripTrailin
 
 @Composable
 internal fun ColumnScope.FrequentFoodRows(foods: List<FoodRecordEntity>, open: (FoodRecordEntity) -> Unit) {
-    if (foods.isEmpty()) Text("记过的食物会出现在这里", style = MaterialTheme.typography.bodySmall)
+    if (foods.isEmpty()) Text(
+        t("记过的食物会出现在这里", "記過的食物會出現在這裡", "Logged foods appear here", "記録した食品がここに表示されます", "Tus comidas frecuentes aparecerán aquí", "Vos aliments fréquents s'afficheront ici"),
+        style = MaterialTheme.typography.bodySmall
+    )
     else Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.SpaceEvenly) {
         foods.forEach { food ->
             Row(Modifier.fillMaxWidth().clip(CircleShape).feedbackClickable { open(food) }.padding(horizontal = 4.dp, vertical = 4.dp),
@@ -72,9 +78,9 @@ internal fun RepeatFoodSheet(food: FoodRecordEntity, date: LocalDate, close: () 
             .padding(start = 22.dp, end = 22.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(food.foodName, style = MaterialTheme.typography.headlineSmall)
-            Text("记录到 ${date.format(shortDate)}", style = MaterialTheme.typography.bodyMedium)
+            Text("${t("记录到", "紀錄至", "Log to", "記録日:", "Registrar para", "Ajouter au")} ${I18nFormats.shortMonthDay(date, currentLang())}", style = MaterialTheme.typography.bodyMedium)
             OutlinedTextField(portion, { portion = it.filter { c -> c.isDigit() || c == '.' }.take(16) },
-                Modifier.fillMaxWidth(), label = { Text("份量（${food.portionUnit}）") }, singleLine = true,
+                Modifier.fillMaxWidth(), label = { Text("${t("份量", "份量", "Portion", "分量", "Porción", "Portion")} (${food.portionUnit})") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Box {
@@ -97,7 +103,7 @@ internal fun RepeatFoodSheet(food: FoodRecordEntity, date: LocalDate, close: () 
                         proteinGrams = amounts[1], carbsGrams = amounts[2], fatGrams = amounts[3], fiberGrams = amounts[4],
                         source = "MANUAL"))
                 }
-            }) { Text("确认记录") }
+            }) { Text(t("确认记录", "確認紀錄", "Confirm", "記録する", "Confirmar", "Confirmer")) }
         }
     }
 }
@@ -124,12 +130,18 @@ internal fun BackfillPreview(days: List<LocalDate>, recordedDates: Set<LocalDate
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BackfillWeekSheet(days: List<LocalDate>, recordedDates: Set<LocalDate>, onDismiss: () -> Unit, choose: (LocalDate) -> Unit) {
+    val activeLang = currentLang()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 18.dp)) {
-            Text("本周补录", Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.headlineSmall)
+            Text(t("本周补录", "本週補錄", "Backfill This Week", "今週の記録", "Completar semana", "Compléter la semaine"),
+                Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.headlineSmall)
             days.asReversed().forEach { day ->
-                ListItem(headlineContent = { Text(day.format(shortDate)) }, trailingContent = {
-                    Text(if (day in recordedDates) "有记录" else "补一条", color = MaterialTheme.colorScheme.primary)
+                ListItem(headlineContent = { Text(I18nFormats.shortMonthDay(day, activeLang)) }, trailingContent = {
+                    Text(
+                        if (day in recordedDates) t("有记录", "有紀錄", "Logged", "記録あり", "Registrado", "Enregistré")
+                        else t("补一条", "補一筆", "Add entry", "追加", "Añadir", "Ajouter"),
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }, modifier = Modifier.clip(CircleShape).feedbackClickable { choose(day) },
                     colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent))
             }
@@ -145,7 +157,16 @@ internal fun ColumnScope.WeeklyCaloriesPreview(days: List<LocalDate>, records: L
     val colors = MaterialTheme.colorScheme
     val axisTop = maxOf(target.toDouble(), samples.filterNotNull().maxOrNull() ?: 0.0, 1.0)
     val baseline = samples.filterNotNull()
-    Text(if (baseline.isEmpty()) "这 7 天暂无记录" else "有记录日均 ${baseline.average().roundToInt()} kcal · 目标 ${target.roundToInt()} kcal",
+    Text(
+        if (baseline.isEmpty()) t("这 7 天暂无记录", "這 7 天暫無紀錄", "No meals in the past 7 days", "過去7日間の記録なし", "Sin registros en 7 días", "Aucun repas ces 7 jours")
+        else t(
+            "有记录日均 ${baseline.average().roundToInt()} kcal · 目标 ${target.roundToInt()} kcal",
+            "有紀錄日均 ${baseline.average().roundToInt()} kcal · 目標 ${target.roundToInt()} kcal",
+            "Avg ${baseline.average().roundToInt()} kcal · Goal ${target.roundToInt()} kcal",
+            "平均 ${baseline.average().roundToInt()} kcal · 目標 ${target.roundToInt()} kcal",
+            "Prom. ${baseline.average().roundToInt()} kcal · Meta ${target.roundToInt()} kcal",
+            "Moy. ${baseline.average().roundToInt()} kcal · Obj. ${target.roundToInt()} kcal"
+        ),
         style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Canvas(Modifier.fillMaxWidth().weight(1f)) {
         val cell = size.width / days.size.coerceAtLeast(1)

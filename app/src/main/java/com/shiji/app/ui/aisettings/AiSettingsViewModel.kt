@@ -6,6 +6,7 @@ import com.shiji.core.ai.api.ProviderCatalog
 import com.shiji.core.ai.config.AiConfigRepository
 import com.shiji.core.ai.manager.AiServiceManager
 import com.shiji.core.ai.usage.AiUsageTracker
+import com.shiji.core.common.i18n.tr
 import com.shiji.core.common.result.Result
 import com.shiji.core.data.entity.AiProviderEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -76,15 +77,14 @@ class AiSettingsViewModel @Inject constructor(
         onDone: () -> Unit
     ) {
         viewModelScope.launch {
+            val resolvedVision = visionModel?.trim()?.takeIf { it.isNotEmpty() }
             configRepository.saveProvider(
                 providerId = spec.id,
                 displayName = spec.displayName,
                 baseUrl = if (spec.isCustom) baseUrl else spec.baseUrl,
                 chatModel = chatModel.ifBlank { spec.defaultChatModel },
-                visionModel = if (spec.isVisionCapable) {
-                    visionModel?.ifBlank { spec.defaultVisionModel }
-                } else null,
-                isVisionCapable = spec.isVisionCapable,
+                visionModel = resolvedVision ?: if (spec.isVisionCapable) spec.defaultVisionModel else null,
+                isVisionCapable = spec.isVisionCapable || resolvedVision != null,
                 apiKey = apiKey
             )
             aiServiceManager.reload()
@@ -117,13 +117,14 @@ class AiSettingsViewModel @Inject constructor(
 
     // ---------- connection test ----------
 
-    fun testConnection(baseUrl: String, apiKey: String, model: String) {
+    fun testConnection(providerId: String, baseUrl: String, apiKey: String, model: String) {
         viewModelScope.launch {
+            val resolvedKey = apiKey.trim().ifBlank { configRepository.getApiKey(providerId).orEmpty() }
             _testState.value = TestState.Testing
-            when (val result = aiServiceManager.testConnection(baseUrl, apiKey, model)) {
+            when (val result = aiServiceManager.testConnection(baseUrl, resolvedKey, model)) {
                 is Result.Success -> _testState.value = TestState.Success
                 is Result.Error -> _testState.value = TestState.Failed(
-                    result.exception.message ?: "连接失败，请检查 Key 和网络"
+                    result.exception.message ?: tr("连接失败，请检查 Key 和网络", "連線失敗，請檢查金鑰與網路", "Connection failed — check API key & network", "接続に失敗しました。キーと通信環境をご確認ください", "Error de conexión; revisa tu clave y red", "Échec de connexion, vérifiez clé et réseau")
                 )
             }
         }
@@ -134,5 +135,5 @@ class AiSettingsViewModel @Inject constructor(
     }
 
     fun providerName(providerId: String?): String =
-        ProviderCatalog.byId(providerId ?: "")?.displayName ?: providerId ?: "未配置"
+        ProviderCatalog.byId(providerId ?: "")?.localizedName() ?: providerId ?: tr("未配置", "未設定", "Not set", "未設定", "Sin configurar", "Non configuré")
 }

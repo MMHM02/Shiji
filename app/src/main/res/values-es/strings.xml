@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShiJi</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_data">Datos</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="diet_log">Registro</string>
+    <string name="camera_capture">Escanear</string>
+    <string name="voice_record">Por voz</string>
+    <string name="manual_entry">Manual</string>
+    <string name="food_name">Alimento</string>
+    <string name="calories">Calorías</string>
+    <string name="portion">Porción</string>
+    <string name="health_tracking">Salud</string>
+    <string name="weight">Peso</string>
+    <string name="exercise">Ejercicio</string>
+    <string name="water">Agua</string>
+    <string name="ai_config">Ajustes de IA</string>
+    <string name="api_key">Clave API</string>
+    <string name="model_selection">Modelo</string>
+    <string name="vision_model">Modelo visual</string>
+    <string name="text_model">Modelo de texto</string>
+    <string name="confirm">Confirmar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="save">Guardar</string>
+    <string name="delete">Eliminar</string>
+    <string name="edit">Editar</string>
+    <string name="retry">Reintentar</string>
+    <string name="loading">Cargando…</string>
+    <string name="widget_description">ShiJi — Anillo diario de calorías y progreso nutricional</string>
+</resources>

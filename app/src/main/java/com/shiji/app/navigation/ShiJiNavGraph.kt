@@ -9,6 +9,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import kotlinx.coroutines.launch
 import androidx.lifecycle.Lifecycle
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,10 +23,13 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.shiji.core.common.i18n.AppLocale
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.draw.drawWithContent
@@ -86,7 +90,12 @@ val bottomNavTabs = listOf(
 )
 
 @Composable
-fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
+fun ShiJiNavGraph(
+    requestedTab: String? = null,
+    onTabOpened: () -> Unit = {},
+    requestedImportUri: Uri? = null,
+    onImportHandled: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val mainViewModel: MainViewModel = hiltViewModel()
 
@@ -135,6 +144,13 @@ fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
     val aiUsage by mainViewModel.aiUsageSummary.collectAsStateWithLifecycle()
     val datesWithRecords by mainViewModel.datesWithRecords.collectAsStateWithLifecycle()
     val latestWeight by mainViewModel.latestWeight.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val storedAppLanguageTag by mainViewModel.storedAppLanguageTag.collectAsStateWithLifecycle()
+    val appLanguage by mainViewModel.appLanguage.collectAsStateWithLifecycle()
+    LaunchedEffect(storedAppLanguageTag) {
+        val tag = storedAppLanguageTag ?: return@LaunchedEffect
+        AppLocale.syncFromStoredPreference(context, tag)
+    }
 
     val systemDark = isSystemInDarkTheme()
     val darkPref by mainViewModel.isDarkTheme.collectAsStateWithLifecycle()
@@ -153,7 +169,7 @@ fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
 
     ShiJiTheme(darkTheme = isDarkTheme, accent = account.themeAccent, customTones = account.appearanceTones) {
         if (startDestination == null) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
             return@ShiJiTheme
@@ -168,6 +184,20 @@ fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
         val healthPage = bottomNavTabs.indexOfFirst { it.route == "health_journal" }
         var homeHealthSection by remember { mutableStateOf<HomeCard?>(null) }
         val pager = rememberPagerState { bottomNavTabs.size }
+        var stagedImportUri by remember { mutableStateOf<Uri?>(null) }
+        LaunchedEffect(requestedImportUri, route, startDestination) {
+            val uri = requestedImportUri ?: return@LaunchedEffect
+            if (startDestination == null) return@LaunchedEffect
+            stagedImportUri = uri
+            onImportHandled()
+            if (route != "data_export") {
+                if (startDestination == "onboarding") {
+                    mainViewModel.completeOnboarding()
+                    navController.navigate("home") { popUpTo("onboarding") { inclusive = true } }
+                }
+                navController.navigate("data_export") { launchSingleTop = true }
+            }
+        }
         LaunchedEffect(requestedTab, route, startDestination) {
             val tab = requestedTab ?: return@LaunchedEffect
             val index = bottomNavTabs.indexOfFirst { it.route == tab }
@@ -186,7 +216,7 @@ fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
             scope.launch { pager.animateScrollToPage(index, animationSpec = tween(225)) }
         }
         val backdrop = rememberGraphicsLayer()
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             NavHost(
                 navController = navController,
                 startDestination = startDestination,
@@ -271,9 +301,11 @@ fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
                                         onLogin = { account.dismissError(); account.refreshPicture(); navController.navigate("account") }) },
                                     userName = userName, userAvatar = userAvatar,
                                     isDarkTheme = isDarkTheme,
+                                    appLanguage = appLanguage,
                                     aiUsage = aiUsage,
                                     onEditProfile = { name, avatar -> mainViewModel.updateProfile(name, avatar) },
                                     onToggleDarkTheme = { mainViewModel.setDarkTheme(it) },
+                                    onSelectLanguage = { lang -> mainViewModel.setAppLanguage(context, lang) },
                                     onNavigateToGoal = { navController.navigate("goal") },
                                     onNavigateToAiSettings = { navController.navigate("ai_settings") },
                                     onNavigateToAIChat = { navController.navigate("ai_chat") },
@@ -296,7 +328,8 @@ fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
                                     saveLayout = { mainViewModel.saveHomeLayout(layoutOwner, it, "health") },
                                     active = pager.settledPage == page && !pager.isScrollInProgress,
                                     homeSection = homeHealthSection,
-                                    onOpened = { homeHealthSection = null }
+                                    onOpened = { homeHealthSection = null },
+                                    onNavigateToAiSettings = { navController.navigate("ai_settings") }
                                     )
                                 }
                             }
@@ -418,8 +451,12 @@ fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
                 }
 
                 composable("onboarding") {
-                    var step by remember { mutableIntStateOf(1) }
-                    OnboardingScreen(step = step, onStepChange = { step = it },
+                    var step by rememberSaveable { mutableIntStateOf(1) }
+                    OnboardingScreen(
+                        step = step,
+                        onStepChange = { step = it },
+                        appLanguage = appLanguage,
+                        onSelectLanguage = { lang -> mainViewModel.setAppLanguage(context, lang) },
                         onComplete = { heightCm, weightKg, goalType, dailyCals, protein, carbs, fat ->
                             mainViewModel.saveGoal(UserGoalEntity(
                                 heightCm = heightCm, currentWeightKg = weightKg, goalType = goalType,
@@ -436,7 +473,14 @@ fun ShiJiNavGraph(requestedTab: String? = null, onTabOpened: () -> Unit = {}) {
                         onNavigateToAiSettings = { navController.navigate("ai_settings") })
                 }
 
-                composable("data_export") { DataExportScreen(onBack = { navController.popBackStack() }) }
+                composable("data_export") {
+                    DataExportScreen(
+                        onBack = { navController.popBackStack() },
+                        incomingImportUri = stagedImportUri,
+                        onIncomingImportConsumed = { stagedImportUri = null },
+                        onAppearanceRestored = { account.reloadAppearance() }
+                    )
+                }
                 composable("privacy") { PrivacyPolicyScreen(onBack = { navController.popBackStack() }) }
                 composable("about") {
                     AboutScreen(onBack = { navController.popBackStack() },

@@ -16,6 +16,8 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.size.Scale
 import coil3.toBitmap
+import com.shiji.app.ui.i18n.t
+import com.shiji.core.common.i18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -30,7 +32,7 @@ internal fun AvatarContent(value: String) {
     if (model == null) {
         Text(value, style = MaterialTheme.typography.headlineLarge)
     } else {
-        AsyncImage(model = model, contentDescription = "头像",
+        AsyncImage(model = model, contentDescription = t("头像", "頭像", "Avatar", "アバター", "Avatar", "Avatar"),
             modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
@@ -39,7 +41,7 @@ internal suspend fun loadAvatarImage(context: Context, uri: Uri, maxSize: Int = 
     val request = ImageRequest.Builder(context).data(uri).size(maxSize, maxSize)
         .scale(Scale.FIT).allowHardware(false).build()
     val result = context.imageLoader.execute(request) as? SuccessResult
-        ?: throw java.io.IOException("无法读取图片")
+        ?: throw java.io.IOException(tr("无法读取图片", "無法讀取圖片", "Unable to load image", "画像を読み込めません", "No se pudo leer la imagen", "Impossible de lire l'image"))
     result.image.toBitmap()
 }
 

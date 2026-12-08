@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+  <title id="title">食记核心体验一览</title>
+  <desc id="desc">液态玻璃桌面小组件、6 语言实时切换与 4 步引导、以及多模型 AI 拍照识食与顾问三大核心体验示意图。</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6F7F1"/>
+      <stop offset="100%" stop-color="#ECF2EA"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#42785B"/>
+      <stop offset="100%" stop-color="#6DB28B"/>
+    </linearGradient>
+    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A90B8"/>
+      <stop offset="100%" stop-color="#2D6A8E"/>
+    </linearGradient>
+    <linearGradient id="sportGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E88B4B"/>
+      <stop offset="100%" stop-color="#CC6629"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="460" rx="22" fill="url(#bgGrad)"/>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, -apple-system, sans-serif">
+    <text x="40" y="50" font-size="23" font-weight="700" fill="#214A37">核心体验一览</text>
+    <text x="1160" y="48" text-anchor="end" font-size="14" fill="#647567">界面功能示意图 · Material 3 + 液态玻璃风格</text>
+
+    <!-- Card 1: Liquid Glass Home & Draggable Widgets -->
+    <g transform="translate(40, 74)">
+      <rect width="356" height="348" rx="20" fill="#FFFFFF" stroke="#D4DFD1" stroke-width="1.5"/>
+      <rect x="20" y="20" width="96" height="24" rx="12" fill="#E6F1E9"/>
+      <text x="68" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#2E6347">液态玻璃首页</text>
+      <text x="20" y="72" font-size="18" font-weight="700" fill="#1E392B">热量圆环与 4 格组件桌面</text>
+      <text x="20" y="94" font-size="13" fill="#647567">长按轻震自由拖拽排版 · 饮水/运动联动</text>
+
+      <!-- Mini Phone Dashboard Mock -->
+      <rect x="20" y="112" width="316" height="148" rx="16" fill="#F8FAF6" stroke="#E2EAE0" stroke-width="1"/>
+      <!-- Water bar left -->
+      <rect x="38" y="132" width="14" height="106" rx="7" fill="#DCEAF2"/>
+      <rect x="38" y="166" width="14" height="72" rx="7" fill="url(#waterGrad)"/>
+      <text x="45" y="252" text-anchor="middle" font-size="10" fill="#4E6B7B">饮水</text>
+      <!-- Calories Ring Center -->
+      <circle cx="178" cy="184" r="46" fill="none" stroke="#E3ECE5" stroke-width="12"/>
+      <circle cx="178" cy="184" r="46" fill="none" stroke="url(#ringGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="212 290" transform="rotate(-90 178 184)"/>
+      <text x="178" y="182" text-anchor="middle" font-size="22" font-weight="700" fill="#214A37">1,420</text>
+      <text x="178" y="200" text-anchor="middle" font-size="11" fill="#647567">剩余 580 kcal</text>
+      <!-- Exercise bar right -->
+      <rect x="304" y="132" width="14" height="106" rx="7" fill="#F5E4D8"/>
+      <rect x="304" y="180" width="14" height="58" rx="7" fill="url(#sportGrad)"/>
+      <text x="311" y="252" text-anchor="middle" font-size="10" fill="#8D5836">运动</text>
+
+      <!-- Bottom 2 mini widgets -->
+      <rect x="20" y="272" width="152" height="56" rx="14" fill="#F1F6F2" stroke="#D9E6DC" stroke-width="1"/>
+      <text x="34" y="296" font-size="12" font-weight="700" fill="#214A37">习惯打卡 2×2</text>
+      <text x="34" y="315" font-size="11" fill="#5D7466">早睡 · 喝水 · 拉伸 ✓</text>
+
+      <rect x="184" y="272" width="152" height="56" rx="14" fill="#F4F2FA" stroke="#DFDAE9" stroke-width="1"/>
+      <text x="198" y="296" font-size="12" font-weight="700" fill="#4C3E7A">体重趋势</text>
+      <path d="M198 316 Q230 314 260 308 T322 302" fill="none" stroke="#7565AD" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Card 2: 6-Language Live Switching & 4-Step Onboarding -->
+    <g transform="translate(422, 74)">
+      <rect width="356" height="348" rx="20" fill="#FFFFFF" stroke="#D4DFD1" stroke-width="1.5"/>
+      <rect x="20" y="20" width="106" height="24" rx="12" fill="#EFEBF9"/>
+      <text x="73" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#5B4B91">全球 6 语言实时切换</text>
+      <text x="20" y="72" font-size="18" font-weight="700" fill="#1E392B">免重启即时切换与 4 步引导</text>
+      <text x="20" y="94" font-size="13" fill="#647567">首次启动自选语言 · AI 提示词与回复同步</text>
+
+      <!-- Language Chips Grid -->
+      <g transform="translate(20, 114)">
+        <rect x="0" y="0" width="152" height="44" rx="12" fill="#214A37"/>
+        <text x="76" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">简体中文 ✓</text>
+
+        <rect x="164" y="0" width="152" height="44" rx="12" fill="#F5F7F4" stroke="#D7E0D5"/>
+        <text x="240" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="#2C4436">繁體中文</text>
+
+        <rect x="0" y="54" width="152" height="44" rx="12" fill="#F5F7F4" stroke="#D7E0D5"/>
+        <text x="76" y="81" text-anchor="middle" font-size="14" font-weight="600" fill="#2C4436">English</text>
+
+        <rect x="164" y="54" width="152" height="44" rx="12" fill="#F5F7F4" stroke="#D7E0D5"/>
+        <text x="240" y="81" text-anchor="middle" font-size="14" font-weight="600" fill="#2C4436">日本語</text>
+
+        <rect x="0" y="108" width="152" height="44" rx="12" fill="#F5F7F4" stroke="#D7E0D5"/>
+        <text x="76" y="135" text-anchor="middle" font-size="14" font-weight="600" fill="#2C4436">Español</text>
+
+        <rect x="164" y="108" width="152" height="44" rx="12" fill="#F5F7F4" stroke="#D7E0D5"/>
+        <text x="240" y="135" text-anchor="middle" font-size="14" font-weight="600" fill="#2C4436">Français</text>
+      </g>
+
+      <!-- 4-step progress strip -->
+      <rect x="20" y="284" width="316" height="44" rx="12" fill="#F6F8F5" stroke="#DCE5DA"/>
+      <text x="36" y="311" font-size="12" font-weight="700" fill="#214A37">引导流程</text>
+      <text x="320" y="311" text-anchor="end" font-size="12" fill="#5D7466">1 语言 → 2 身体 → 3 目标 → 4 完成</text>
+    </g>
+
+    <!-- Card 3: Multi-Model BYOK AI & Theme Customization -->
+    <g transform="translate(804, 74)">
+      <rect width="356" height="348" rx="20" fill="#FFFFFF" stroke="#D4DFD1" stroke-width="1.5"/>
+      <rect x="20" y="20" width="106" height="24" rx="12" fill="#FBEFE6"/>
+      <text x="73" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#B55B24">BYOK 多模型 AI</text>
+      <text x="20" y="72" font-size="18" font-weight="700" fill="#1E392B">文本 / 视觉分离 · 隐私可控</text>
+      <text x="20" y="94" font-size="13" fill="#647567">自由组合任意 OpenAI 兼容模型与流式顾问</text>
+
+      <!-- Model cards -->
+      <rect x="20" y="114" width="316" height="62" rx="14" fill="#F8FAF6" stroke="#DFE7DD"/>
+      <text x="36" y="140" font-size="14" font-weight="700" fill="#214A37">拍照识食 · 视觉模型</text>
+      <text x="36" y="161" font-size="12" fill="#647567">通义千问 VL / 智谱 GLM-4V / 自定义视觉端点</text>
+
+      <rect x="20" y="186" width="316" height="62" rx="14" fill="#F8FAF6" stroke="#DFE7DD"/>
+      <text x="36" y="212" font-size="14" font-weight="700" fill="#214A37">文字记餐 &amp; 营养顾问 · 文本模型</text>
+      <text x="36" y="233" font-size="12" fill="#647567">DeepSeek / Kimi / Qwen / 任意兼容端点</text>
+
+      <!-- Appearance palette dots -->
+      <rect x="20" y="260" width="316" height="68" rx="14" fill="#F4F7F3" stroke="#D9E4D8"/>
+      <text x="36" y="286" font-size="13" font-weight="700" fill="#214A37">外观主题与桌面图标</text>
+      <text x="36" y="309" font-size="11" fill="#647567">预设色板 · HEX 自定义 · 5 款自适应图标</text>
+      <circle cx="242" cy="294" r="9" fill="#42785B"/>
+      <circle cx="266" cy="294" r="9" fill="#4A82B5"/>
+      <circle cx="290" cy="294" r="9" fill="#C45B82"/>
+      <circle cx="314" cy="294" r="9" fill="#D49B35"/>
+    </g>
+  </g>
+</svg>

@@ -3,6 +3,9 @@ package com.shiji.app.ui
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.content.Context
+import com.shiji.core.common.i18n.AppLanguage
+import com.shiji.core.common.i18n.AppLocale
 import com.shiji.core.ai.usage.AiUsageTracker
 import com.shiji.core.data.dao.HealthMetricDao
 import com.shiji.core.data.dao.UserGoalDao
@@ -174,6 +177,16 @@ class MainViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "Shawn")
     val userAvatar: StateFlow<String> = userPreferences.userAvatar
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "👤")
+    val storedAppLanguageTag: StateFlow<String?> = userPreferences.appLanguage
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val appLanguage: StateFlow<AppLanguage> = userPreferences.appLanguage
+        .map { tag -> tag?.let { AppLanguage.fromTag(it) } ?: AppLocale.language }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppLocale.language)
+
+    fun setAppLanguage(context: Context, language: AppLanguage) {
+        AppLocale.setLanguage(context.applicationContext, language)
+        viewModelScope.launch { userPreferences.setAppLanguage(language.tag) }
+    }
 
     fun setDarkTheme(enabled: Boolean) = viewModelScope.launch { userPreferences.setDarkTheme(enabled) }
     fun completeOnboarding() = viewModelScope.launch { userPreferences.setOnboardingDone() }

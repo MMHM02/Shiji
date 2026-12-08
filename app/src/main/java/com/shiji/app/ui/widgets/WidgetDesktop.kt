@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import android.os.Build
 import android.view.HapticFeedbackConstants
+import com.shiji.app.ui.i18n.t
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -194,6 +195,7 @@ internal fun WidgetDesktop(
         val cell = (maxWidth - DesktopMargin * 2 - WidgetGap * (WidgetDesktopColumns - 1)) / WidgetDesktopColumns
         val twoRows = cell * 2 + WidgetGap
         LazyVerticalGrid(GridCells.Fixed(WidgetDesktopColumns), state = grid, modifier = Modifier.fillMaxSize()
+            .testTag("widgetDesktop")
             .padding(horizontal = DesktopMargin).pointerInput(order, busy) {
                 if (!busy) detectDragGesturesAfterLongPress(
                     onDragStart = { point ->
@@ -265,9 +267,12 @@ internal fun WidgetDesktop(
                             }
                         }
                     }.fillMaxWidth().testTag("widget-" + id).semantics {
+                        val editActionLabel = com.shiji.core.common.i18n.tr("编辑组件", "編輯小工具", "Edit Widgets", "ウィジェットを編集", "Editar widgets", "Modifier les widgets")
+                        val moveForwardLabel = com.shiji.core.common.i18n.tr("前移", "前移", "Move Earlier", "前へ移動", "Mover antes", "Avancer")
+                        val moveBackLabel = com.shiji.core.common.i18n.tr("后移", "後移", "Move Later", "後ろへ移動", "Mover después", "Reculer")
                         customActions = if (busy) emptyList() else
-                            listOf(CustomAccessibilityAction("编辑组件") { editing = true; true }) +
-                                listOf(-1 to "前移", 1 to "后移").mapNotNull { (step, label) ->
+                            listOf(CustomAccessibilityAction(editActionLabel) { editing = true; true }) +
+                                listOf(-1 to moveForwardLabel, 1 to moveBackLabel).mapNotNull { (step, label) ->
                                     val destination = order.indexOf(id) + step
                                     if (destination !in order.indices) null else CustomAccessibilityAction(label) {
                                         commit(order.toMutableList().apply { remove(id); add(destination, id) })
@@ -317,7 +322,11 @@ internal fun WidgetDesktop(
                                 enabled = !busy && dragged == null,
                                 modifier = Modifier.align(Alignment.TopEnd)
                             ) {
-                                Icon(Icons.Filled.RemoveCircle, "从桌面移除 " + widget.title, tint = colors.error)
+                                Icon(
+                                    Icons.Filled.RemoveCircle,
+                                    t("从桌面移除", "從桌面移除", "Remove", "削除", "Quitar", "Retirer") + " " + widget.title,
+                                    tint = colors.error
+                                )
                             }
                         }
                     }
@@ -335,27 +344,41 @@ internal fun WidgetDesktop(
         if (editing && dragged == null) {
             FilledTonalButton(onClick = feedbackClick { editing = false },
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = TabBarClearance)) {
-                Text("完成编辑")
+                Text(t("完成编辑", "完成編輯", "Done", "完了", "Listo", "Terminé"))
             }
         }
     }
     if (library) ModalBottomSheet(onDismissRequest = closeLibrary) {
-        Text("组件仓库", Modifier.padding(horizontal = 22.dp), style = MaterialTheme.typography.headlineSmall)
-        Text("点加号添加，长按桌面卡片拖动排序。", Modifier.padding(horizontal = 22.dp, vertical = 6.dp),
-            style = MaterialTheme.typography.bodySmall)
-        LazyColumn(contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)) {
+        Text(t("组件仓库", "小工具庫", "Widgets", "ウィジェット", "Widgets", "Widgets"),
+            Modifier.padding(horizontal = 22.dp), style = MaterialTheme.typography.headlineSmall)
+        Text(
+            t(
+                "点加号添加，长按桌面卡片拖动排序。",
+                "點加號新增，長按桌面卡片拖曳排序。",
+                "Tap + to add, press and drag cards on home to reorder.",
+                "+で追加、カードを長押しドラッグで並べ替えできます。",
+                "Toca + para añadir y mantén pulsado para reordenar.",
+                "Appuyez sur + pour ajouter, maintenez pour réorganiser."
+            ),
+            Modifier.padding(horizontal = 22.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.bodySmall
+        )
+        LazyColumn(modifier = Modifier.testTag("widgetLibraryList"),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)) {
             items(catalog, key = { it.id }) { widget ->
                 val present = widget.id in order
                 ListItem(headlineContent = { Text(widget.title) }, leadingContent = { Icon(widget.icon, null, tint = widget.tint) },
                     trailingContent = { IconButton(enabled = !busy, onClick = feedbackClick {
                         commit(if (present) order - widget.id else order + widget.id)
                     }) { Icon(if (present) Icons.Default.RemoveCircleOutline else Icons.Default.AddCircleOutline,
-                        (if (present) "移除 " else "添加 ") + widget.title) } })
+                        (if (present) t("移除", "移除", "Remove", "削除", "Quitar", "Retirer")
+                        else t("添加", "新增", "Add", "追加", "Añadir", "Ajouter")) + " " + widget.title) } })
             }
         }
     }
-    if (error) AlertDialog(onDismissRequest = { error = false }, text = { Text("布局保存失败，请重试") },
-        confirmButton = { TextButton(onClick = { error = false }) { Text("知道了") } })
+    if (error) AlertDialog(onDismissRequest = { error = false },
+        text = { Text(t("布局保存失败，请重试", "版面儲存失敗，請重試", "Failed to save layout — retry", "レイアウトの保存に失敗しました", "Error al guardar diseño", "Échec de sauvegarde")) },
+        confirmButton = { TextButton(onClick = { error = false }) { Text(t("知道了", "知道了", "OK", "OK", "Entendido", "OK")) } })
 }
 
 

@@ -14,11 +14,12 @@ android {
 
     defaultConfig {
         applicationId = "com.shiji.app"
+        buildConfigField("boolean", "UNLOCK_APPEARANCE", "false")
         resValue("string", "account_endpoint", "https://myserveur.xyz/api/v1/shiji/auth")
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.5"
+        versionCode = 19
+        versionName = "0.2.22"
         resValue("string", "softops_version", versionName!!)
         resValue("string", "softops_channel", "stable")
 

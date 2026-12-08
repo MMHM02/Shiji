@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shiji.app.ui.i18n.t
 
 @Composable
 fun NutrientCard(
@@ -67,7 +68,7 @@ fun NutrientCard(
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "目标 ${target.toInt()}$unit",
+                text = "${t("目标", "目標", "Goal", "目標", "Meta", "Obj.")} ${target.toInt()}$unit",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -1,5 +1,7 @@
 package com.shiji.core.common.util
 
+import com.shiji.core.common.i18n.EffectiveLanguage
+import com.shiji.core.common.i18n.tr
 import java.time.LocalTime
 
 /** Portion unit conversion utility. Reference values only — AI/model provides real estimates. */
@@ -8,10 +10,32 @@ object PortionConverter {
     enum class PortionUnit(val display: String) {
         GRAMS("g"), MILLILITERS("ml"), SERVING("份"), BOWL("碗"), PIECE("个"), CUP("杯");
 
+        fun localizedDisplay(): String = when (this) {
+            GRAMS -> "g"
+            MILLILITERS -> "ml"
+            SERVING -> tr("份", "份", "serving", "人前", "ración", "portion")
+            BOWL -> tr("碗", "碗", "bowl", "杯", "tazón", "bol")
+            PIECE -> tr("个", "個", "piece", "個", "unidad", "pièce")
+            CUP -> tr("杯", "杯", "cup", "カップ", "taza", "tasse")
+        }
+
         companion object {
-            fun fromString(s: String): PortionUnit = entries.find {
-                it.name.equals(s, ignoreCase = true) || it.display == s
-            } ?: GRAMS
+            private val aliases = mapOf(
+                "serving" to SERVING, "portion" to SERVING, "ración" to SERVING, "racion" to SERVING, "人前" to SERVING, "一人前" to SERVING,
+                "bowl" to BOWL, "bol" to BOWL, "tazón" to BOWL, "tazon" to BOWL,
+                "piece" to PIECE, "pièce" to PIECE, "unidad" to PIECE, "個" to PIECE,
+                "cup" to CUP, "tasse" to CUP, "taza" to CUP, "カップ" to CUP
+            )
+
+            fun fromString(s: String): PortionUnit {
+                val trimmed = s.trim()
+                val lower = trimmed.lowercase()
+                return entries.find {
+                    it.name.equals(trimmed, ignoreCase = true) ||
+                        it.display == trimmed ||
+                        it.localizedDisplay().equals(trimmed, ignoreCase = true)
+                } ?: aliases[lower] ?: GRAMS
+            }
         }
     }
 
@@ -45,12 +69,12 @@ object PortionConverter {
         }
     }
 
-    fun mealTypeDisplay(type: String): String = when (type) {
-        "BREAKFAST" -> "🥣 早餐"
-        "LUNCH" -> "🍱 午餐"
-        "DINNER" -> "🍽️ 晚餐"
-        "SNACK" -> "🍎 加餐"
-        else -> "🍽️ 餐食"
+    fun mealTypeDisplay(type: String, lang: EffectiveLanguage = com.shiji.core.common.i18n.AppLocale.effective): String = when (type) {
+        "BREAKFAST" -> tr("🥣 早餐", "🥣 早餐", "🥣 Breakfast", "🥣 朝食", "🥣 Desayuno", "🥣 Petit-déj", lang)
+        "LUNCH" -> tr("🍱 午餐", "🍱 午餐", "🍱 Lunch", "🍱 昼食", "🍱 Almuerzo", "🍱 Déjeuner", lang)
+        "DINNER" -> tr("🍽️ 晚餐", "🍽️ 晚餐", "🍽️ Dinner", "🍽️ 夕食", "🍽️ Cena", "🍽️ Dîner", lang)
+        "SNACK" -> tr("🍎 加餐", "🍎 點心", "🍎 Snack", "🍎 間食", "🍎 Snack", "🍎 Collation", lang)
+        else -> tr("🍽️ 餐食", "🍽️ 餐點", "🍽️ Meal", "🍽️ 食事", "🍽️ Comida", "🍽️ Repas", lang)
     }
 
     fun mealTypeEmoji(type: String): String = when (type) {

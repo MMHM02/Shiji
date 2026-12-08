@@ -10,6 +10,7 @@ import com.shiji.core.ai.api.AiException
 import com.shiji.core.ai.manager.AiServiceManager
 import com.shiji.core.ai.parser.ResponseParser
 import com.shiji.core.camera.ImageProcessor
+import com.shiji.core.common.i18n.tr
 import com.shiji.core.common.result.Result
 import com.shiji.core.data.entity.CachedFoodItemEntity
 import com.shiji.core.data.entity.FoodRecordEntity
@@ -96,7 +97,12 @@ class CameraViewModel @Inject constructor(
         analysisJob = viewModelScope.launch {
             val processed = imageProcessor.process(context, uri).getOrElse { e ->
                 _uiState.update {
-                    it.copy(analysisState = AnalysisState.Failed("图片处理失败：${e.message}", visionMissing = false))
+                    it.copy(
+                        analysisState = AnalysisState.Failed(
+                            tr("图片处理失败：", "圖片處理失敗：", "Image processing failed: ", "画像処理エラー: ", "Error al procesar imagen: ", "Erreur de traitement : ") + "${e.message}",
+                            visionMissing = false
+                        )
+                    )
                 }
                 return@launch
             }
@@ -124,7 +130,7 @@ class CameraViewModel @Inject constructor(
                             analysisState = AnalysisState.Failed(
                                 message = (e as? AiException)?.message
                                     ?: result.message
-                                    ?: "分析失败，请重试",
+                                    ?: tr("分析失败，请重试", "分析失敗，請重試", "Analysis failed — please retry", "解析に失敗しました。再試行してください", "Error de análisis", "Échec de l'analyse"),
                                 visionMissing = visionMissing
                             )
                         )
@@ -215,7 +221,7 @@ class CameraViewModel @Inject constructor(
                 val dest = File(dir, "food_$stamp.jpg")
                 context.contentResolver.openInputStream(uri)?.use { input ->
                     dest.outputStream().use { output -> input.copyTo(output) }
-                } ?: throw java.io.IOException("无法读取照片")
+                } ?: throw java.io.IOException(tr("无法读取照片", "無法讀取照片", "Unable to read photo", "写真を読み込めません", "No se pudo leer la foto", "Impossible de lire la photo"))
                 dest.absolutePath
             }.getOrNull()
         }
